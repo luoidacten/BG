@@ -33,19 +33,63 @@ koda:{name:'Koda',title:'Bám tường và lao',role:'Sát thủ chảy máu',co
   [['Thú Tính',`Mỗi ${p.formT}s: ${p.form}s hóa bóng đen đi xuyên địch, mỗi lần xuyên gây Dame và gắn 1 tầng.`],['Mùi Máu Tươi',`Sau 5s: cú phóng nhanh hơn 20% và ×${p.scent} Dame.`],['Đói Khát',`5s không chạm địch: lần chạm kế ×${p.hunger} Dame.`]]]},
 ignatius:{name:'Ignatius',title:'Pháo lửa cộng dồn',role:'Thiêu đốt, nổ dây chuyền',cost:3,c1:'#ff8a3d',c2:'#b3261e',
  hp:90,spd:.95,bounce:1,knock:1,size:.95,
- P:{dmg:1.7,swift:1.5,extra:2,lock:.4,blink:9,burn:1,per:.2,blast:3,vuln:.25,splash:130,big:5,met:11,metT:8,eggT:2,egg:0.25,zone:3,hot:2,fwN:8},
+ P:{dmg:1.8,swift:1.5,extra:2,lock:.4,blink:9,burn:1,per:.2,blast:3,vuln:.25,splash:130,big:5,met:11,metT:8,eggT:2,egg:0.25,zone:3,hot:2,fwN:8},
  passive:p=>['Hỏa Ấn & Bộc Phá',`Chạm tường: bắn cầu lửa vào địch, gắn 1 Hỏa Ấn (thiêu ${p.burn} + ${p.per}/tầng mỗi giây). Đủ 6 tầng: Hỏa Bạo ×${p.blast} Dame, kẻ đó nhận thêm ${pc(p.vuln)} sát thương 4s.`],
  evo:p=>[[['Cầu Lửa',`Cầu lửa nổ lan, gắn ${1+p.extra} tầng lên địch trong vùng nổ.`],['Hỏa Tốc',`Cầu lửa nhanh gấp rưỡi, tự đuổi mục tiêu và ×${p.swift} Dame.`],['Biển Lửa',`Chỗ nổ để lại lửa ${p.zone}s, đi qua bị gắn 1 tầng mỗi giây.`]],
   [['Đại Hỏa Cầu',`3 lần chạm tường: cầu lửa lớn ×${p.big} Dame, gắn 2 tầng.`],['Dịch Chuyển',`2 lần bị chạm: dịch chuyển ra xa, chỗ đến nổ ×${p.blink} Dame, gắn 2 tầng, đẩy lùi và bắn thêm một cầu lửa.`],['Tường Lửa',`${p.fwN} lần chạm tường: dựng tường lửa 4s, địch nảy vào bị đốt và gắn tầng.`]],
   [['Thiên Thạch',`Mỗi ${p.metT}s: thiên thạch bám theo địch rồi rơi xuống, ×${p.met} Dame, gắn 6 tầng.`],['Hỏa Ngục Bất Diệt',`Thiêu lâu gấp đôi; sau 6s thiêu mạnh ×${p.hot}.`],['Phượng Hoàng',`Lần đầu vỡ: hóa trứng ${p.eggT}s rồi sống lại với ${pc(p.egg)} máu.`]]]},
 florian:{name:'Florian',title:'Thưởng Hoa',role:'Nhặt hoa rồi lao vào địch',cost:3,c1:'#ff7eb6',c2:'#9b1d5a',
  hp:100,spd:1,bounce:1,knock:1,size:.95,
- P:{dmg:2.1,every:3.6,max:3,charge:.3,lunge:1.5,grow:0.35,every2:2.7,max2:4,lunge3:2.6,seal:1,sealStun:0.8,guard:0.6,beam:6,kT:9,heal:0.3,ghost:1.8,safe:0.15,quick:2.2,stick:5},
+ P:{dmg:2.25,every:3.6,max:3,charge:.3,lunge:1.5,grow:0.35,every2:2.7,max2:4,lunge3:2.6,seal:1,sealStun:0.8,guard:0.6,beam:6,kT:9,heal:0.3,ghost:1.8,safe:0.15,quick:2.2,stick:5},
  passive:p=>['Thưởng Hoa',`Mỗi ${p.every}s mọc một Hoa (tối đa ${p.max}). Florian chạy đi nhặt hoa. Nhặt được: Dame +${p.grow}, bung 4 cánh, rồi tụ lực ${p.charge}s và Đâm Lao xuyên qua địch, ×${p.lunge} Dame.`],
  evo:p=>[[['Ném Hoa',`Chạm địch: cắm hoa lên kẻ đó. Chạm lại để hái và Đâm Lao tiếp (hồi ${p.stick}s).`],['Vườn Hoa',`Hoa mọc mỗi ${p.every2}s, tối đa ${p.max2}.`],['Xuyên Tim',`Đâm Lao gây ×${p.lunge3} Dame và đẩy địch văng ngang.`]],
   [['Tứ Ấn',`Cứ 3 hoa nhặt được: địch mang 4 ấn. Chạm đúng hướng phá ấn ×${p.seal} Dame, phá đủ thì choáng ${p.sealStun}s.`],['Phân Ảnh','Cứ 2 cú Đâm Lao: một phân ảnh lao ngược lại.'],['Thế Thủ',`3 lần bị chạm: ${p.guard}s đỡ mọi sát thương, ai chạm vào bị choáng 1s.`]],
-  [['Kiếm Thế Tứ Ấn',`Mỗi ${p.kT}s: 4s địch mang 4 ấn, phá đủ thì đâm xuyên sân ×${p.beam} Dame.`],['Vũ Bước',`2s không lao: Đâm Lao kế không cần tụ lực và ×${p.quick} Dame.`],['Lướt Hoa',`Sau Đâm Lao: ${p.safe}s miễn sát thương, hồi ${p.heal} + nửa Dame cộng thêm máu.`]]]}
+  [['Kiếm Thế Tứ Ấn',`Mỗi ${p.kT}s: 4s địch mang 4 ấn, phá đủ thì đâm xuyên sân ×${p.beam} Dame.`],['Vũ Bước',`2s không lao: Đâm Lao kế không cần tụ lực và ×${p.quick} Dame.`],['Lướt Hoa',`Sau Đâm Lao: ${p.safe}s miễn sát thương, hồi ${p.heal} + nửa Dame cộng thêm máu.`]]]},
+roxie:{name:'Roxie',title:'Thợ máy bánh răng',role:'Nhặt bánh răng, dựng ụ pháo',cost:3,c1:'#ffb347',c2:'#8a4b12',
+ hp:105,spd:1,bounce:1,knock:1,size:.95,
+ P:{dmg:4.4,touch:.8,gearT:2,gearMax:4,gearSpd:.03,need:3,turHp:30,turLife:12,turT:.9,tur:.9,mag:320,shell:.55,det:4,detR:180,flipD:120,flipStun:.6,zeroT:15,zeroGears:8,zeroLife:10,zeroSh:30,zeroHit:2,zeroBoom:3,fastT:3,fixT:3,fix:2.5},
+ passive:p=>['Bánh Răng & Ụ Pháo',`Mỗi ${p.gearT}s rơi một bánh răng, địch đi qua thì đá văng nó. Nhặt đủ ${p.need} cái: dựng Ụ Pháo ${p.turHp} máu, sống ${p.turLife}s, bắn đạn tự đuổi ×${p.tur} Dame mỗi ${p.turT}s. Đã đủ ụ thì ${p.need} bánh răng sửa đầy ụ và bắn ngay 3 viên. Mỗi bánh răng đang giữ: +${pc(p.gearSpd)} tốc. Chạm địch chỉ gây ${pc(p.touch)} Dame.`],
+ evo:p=>[[['Nam Châm','Bánh răng ở gần bị hút về Roxie.'],['Pháo Kích',`Mỗi lần chạm tường bắn một viên pháo vào địch, ×${p.shell} Dame.`],['Khai Tâm',`Chạm địch khi địch đứng gần ụ: ụ nổ ×${p.det} Dame, hoàn 2 bánh răng.`]],
+  [['Bất Ngờ Chưa',`2 lần bị chạm: lộn ra sau, chỗ cũ nổ choáng ${p.flipStun}s. Dùng được cả khi đang choáng.`],['Ụ Đôi','Giữ được 2 ụ, ụ thứ hai chỉ cần 2 bánh răng.'],['Dây Chuyền','Cứ 3 bánh răng nhặt được: nhận thêm một cái ngay dưới chân.']],
+  [['Thiết Vệ T-Zero',`Sau ${p.zeroT}s hoặc nhặt ${p.zeroGears} bánh răng: cưỡi T-Zero ${p.zeroLife}s, to hơn, khiên ${p.zeroSh}, chạm ×${p.zeroHit} Dame. Hết giờ nổ ×${p.zeroBoom} Dame.`],['Sản Xuất Hàng Loạt',`Sau ${p.fastT}s: bánh răng rơi nhanh gấp đôi.`],['Sửa Chữa',`Mỗi ${p.fixT}s, mỗi ụ còn sống hồi ${p.fix} máu cho Roxie.`]]]},
+alice:{name:'Alice',title:'Ảo thuật gia',role:'Bóng giả nổ, đâm sau lưng',cost:3,c1:'#d070ff',c2:'#5a1f8a',
+ hp:85,spd:1.15,bounce:1,knock:.9,size:.9,
+ P:{dmg:4.6,decoyT:5,decoyMax:2,decoyHp:20,pop:1.5,popR:120,hype:8,hypeP:25,back:1.5,knife:.7,fanCost:20,fanN:6,back2:3.2,backStun:.6,real:.4,swapN:2,swapSafe:.8,popR2:1.5,popStun:.5,boxT:12,boxDur:1.5,boxBack:2,boxHit:3,boxStun:1.2,wildT:8,lastHeal:.35,lastN:3},
+ passive:p=>['Náo Nhiệt & Bóng Giả',`Mỗi ${p.decoyT}s sinh một bóng giả ${p.decoyHp} máu (tối đa ${p.decoyMax}), vỡ thì nổ ×${p.pop} Dame. Đâm vào địch đang bay ra xa: ×${p.back} Dame. Gây sát thương và nổ bóng giả tích Náo Nhiệt, đủ 100 sinh ngay một bóng giả.`],
+ evo:p=>[[['Phi Dao',`Chạm tường: phóng dao vào địch ×${p.knife} Dame. Đủ ${p.fanCost} Náo Nhiệt: tỏa ${p.fanN} dao quanh mình.`],['Lướt Đâm',`Đâm sau lưng ×${p.back2} Dame và choáng ${p.backStun}s.`],['Ảo Ảnh Chân Thực',`Bóng giả gây ${pc(p.real)} Dame khi va vào địch.`]],
+  [['Hoán Đổi',`${p.swapN} lần bị chạm: đổi chỗ với bóng giả xa địch nhất, miễn sát thương ${p.swapSafe}s.`],['Đàn Ảo Ảnh','Cứ 2 bóng giả vỡ: sinh ngay 2 bóng giả mới.'],['Bẫy Hoa Lửa',`Bóng giả nổ rộng gấp ${p.popR2} và choáng ${p.popStun}s.`]],
+  [['Hộp Ảo Thuật',`Mỗi ${p.boxT}s vào hộp ${p.boxDur}s, chặn mọi sát thương. Ai chạm hộp: đổi chỗ, nhận lại ×${p.boxBack} và choáng 1s. Không ai chạm: hiện sau lưng địch, ×${p.boxHit} Dame.`],['Vạn Biến',`Sau ${p.wildT}s: Náo Nhiệt đầy, bóng giả chạm tường cũng phóng dao.`],['Sân Khấu Cuối Cùng',`Lần đầu vỡ: sống lại với ${pc(p.lastHeal)} máu, miễn sát thương 1.5s, sinh ${p.lastN} bóng giả.`]]]},
+lyra:{name:'Lyra',title:'Thủy triều',role:'Làm chậm, trói, đẩy vào tường',cost:3,c1:'#4ab8e8',c2:'#155a85',
+ hp:95,spd:1,bounce:1,knock:1.2,size:.95,
+ P:{dmg:3.6,touch:.7,bub:470,chase:.7,slow:.25,tide:3,root:.7,rootCd:5,wallT:.6,wallX:1.5,bigR:110,slow2:.4,pool:4,poolS:.45,waveN:3,wave:700,waveStun:.8,flowSh:12,flowHeal:.06,lanceN:2,lanceStun:1.2,lanceX:2.5,floodT:10,flood:6.5,floodStun:.8,vortex:3,tideT:5,tideX:.2,bubT:6,bubSh:12,bubPush:500},
+ passive:p=>['Thủy Triều & Đập Tường',`Chạm tường: bắn bong bóng vào địch, làm chậm ${pc(p.slow)}. Trúng ${p.tide} lần khi đang chậm: trói ${p.root}s. Địch bị Lyra đẩy mà đập tường: thêm ×${p.wallX} Dame. Chạm địch gây ${pc(p.touch)} Dame.`],
+ evo:p=>[[['Bong Bóng Đuổi',`Bong bóng tự đuổi mục tiêu, gây ${pc(p.chase)} Dame.`],['Bong Bóng Lớn',`Bong bóng to gấp rưỡi, nổ lan, làm chậm ${pc(p.slow2)}.`],['Vũng Nước',`Chạm địch để lại vũng nước ${p.pool}s, làm chậm ${pc(p.poolS)}.`]],
+  [['Sóng Dâng',`${p.waveN} lần chạm tường: sóng đẩy địch về tường xa Lyra, đập tường thì choáng ${p.waveStun}s.`],['Dòng Chảy',`2 lần bị chạm: khiên ${p.flowSh}, +30% tốc 2s, hồi ${pc(p.flowHeal)} máu đã mất.`],['Thủy Lao',`Cứ ${p.lanceN} bong bóng trúng: bong bóng kế ×${p.lanceX} Dame và choáng ${p.lanceStun}s.`]],
+  [['Đại Hồng Thủy',`Mỗi ${p.floodT}s: cột nước rơi xuống đầu địch ×${p.flood} Dame, choáng ${p.floodStun}s, để lại vực xoáy ${p.vortex}s.`],['Triều Cường',`Sau ${p.tideT}s: mọi hiệu ứng chậm mạnh thêm ${pc(p.tideX)}, Lyra nhanh hơn 25%.`],['Giáp Bong Bóng',`Mỗi ${p.bubT}s nhận giáp ${p.bubSh}, giáp vỡ thì đẩy văng địch xung quanh.`]]]},
+borg:{name:'Borg',title:'Nắm đấm huyết chiến',role:'Càng ít máu càng đau',cost:3,c1:'#ff7a4a',c2:'#8a2e12',
+ hp:130,spd:.95,bounce:1,knock:1.4,size:1.15,
+ P:{dmg:3.75,rage:.5,rageAt:.7,hookN:3,hookStun:.35,hookPush:500,wallX:1.5,grab:650,grabStun:.6,grabCd:4,hook2:2,heatAt:.5,heat:1,heatT:3,guardN:3,guardT:1.5,guard:.5,ret:.5,rushN:2,rush:1.6,madN:4,mad:.2,arenaT:12,arenaR:170,arenaDur:4,arenaRed:.25,leechT:5,leech:.2,lastAt:.2,lastT:3,lastHeal:3,lastSpd:1.4},
+ passive:p=>['Huyết Chiến & Đấm Móc',`Càng ít máu càng đau, tối đa +${pc(p.rage)} sát thương từ ${pc(1-p.rageAt)} máu trở xuống. Lần chạm địch thứ ${p.hookN}: Đấm Móc choáng ${p.hookStun}s và đẩy văng, địch đập tường thì thêm ×${p.wallX} Dame.`],
+ evo:p=>[[['Chộp & Quật',`Chạm địch: ném ngược ra sau, đập tường thì choáng ${p.grabStun}s (hồi ${p.grabCd}s).`],['Móc Nhanh',`Đấm Móc mỗi lần chạm thứ ${p.hook2}.`],['Cú Đấm Nhiệt',`Dưới ${pc(p.heatAt)} máu: chạm địch thiêu ${p.heat} máu/giây trong ${p.heatT}s.`]],
+  [['Gồng Mình',`${p.guardN} lần bị chạm: ${p.guardT}s giảm ${pc(p.guard)} sát thương, không bị đẩy. Cú chạm kế trả lại ${pc(p.ret)} phần đã đỡ.`],['Húc Tường',`${p.rushN} lần chạm tường: lao thẳng vào địch, cú đó ×${p.rush} Dame.`],['Nổi Điên',`Cứ ${p.madN} lần chạm địch: +${pc(p.mad)} tốc tới hết hiệp (tối đa 5 lần).`]],
+  [['Đấu Trường La Mã',`Mỗi ${p.arenaT}s, khi địch ở gần: nhốt cả hai trong vòng tường ${p.arenaDur}s, Borg giảm ${pc(p.arenaRed)} sát thương nhận.`],['Khát Máu',`Sau ${p.leechT}s: hồi máu bằng ${pc(p.leech)} sát thương gây ra.`],['Bất Khuất',`Lần đầu dưới ${pc(p.lastAt)} máu: ${p.lastT}s hồi ${p.lastHeal} máu/giây và tốc ×${p.lastSpd}.`]]]},
+aria:{name:'Aria',title:'Bóng đôi',role:'Hai bóng nối dây, nốt nhạc',cost:3,c1:'#ff9ad5',c2:'#3b2a6b',
+ hp:80,spd:1,bounce:1,knock:.8,size:.8,
+ P:{dmg:2.5,okDmg:4.1,okHp:36,tether:220,okBack:12,red:2,redPush:500,blueSpd:1.3,blueT:2,gold:.75,goldSh:10,big:1.3,bigHp:1.5,rope:2.2,ropeT:.5,rideN:3,rideT:5.5,healN:2,heal:6,symN:4,charm:1.2,immT:2.5,immX:1.4,okBack2:3,harmT:4,harm:2.5},
+ passive:p=>['Oktava & Bản Nhạc',`Aria nối dây với Oktava (${p.okHp} máu, Dame ${p.okDmg}, vỡ thì hồi sau ${p.okBack}s). Chỉ Aria vỡ mới thua. Aria chạm tường, Oktava chạm địch, Aria bị chạm cho nốt Đỏ, Xanh, Vàng. Đủ 3 nốt: Đỏ dậm địch ×${p.red} Dame, Xanh tăng tốc, Vàng choáng địch và cho khiên ${p.goldSh}.`],
+ evo:p=>[[['Nhịp Đồng Vọng','Nốt đầu tiên của mỗi Bản Nhạc tính 2 lần.'],['Oktava Khổng Lồ',`Oktava to ×${p.big}, máu ×${p.bigHp}.`],['Dây Âm',`Địch chạm dây nối nhận ${p.rope} sát thương mỗi ${p.ropeT}s.`]],
+  [['Gắn Kết',`${p.rideN} lần Aria bị chạm: ${p.rideT}s Oktava chịu thay mọi sát thương.`],['Khúc Khải Hoàn',`Cứ ${p.healN} Bản Nhạc: Oktava hồi ${p.heal} máu, đang vỡ thì sống lại.`],['Sóng Phản Xạ','Bản Nhạc Đỏ hất ngược mọi đạn địch quanh Oktava.']],
+  [['Giao Hưởng Tử Thần',`Cứ ${p.symN} Bản Nhạc: địch bị kéo về phía Oktava ${p.charm}s, Oktava bất tử ${p.immT}s và ×${p.immX} Dame.`],['Âm Vang Tái Sinh',`Oktava sống lại sau ${p.okBack2}s.`],['Hòa Âm',`Mỗi ${p.harmT}s cả hai hồi ${p.harm} máu.`]]]},
+zero:{name:'Zero',title:'Xạ thủ băng đạn',role:'Bắn chính xác, nảy tường nạp đạn',cost:3,c1:'#9ad0ff',c2:'#24486b',
+ hp:90,spd:1.05,bounce:1,knock:.8,size:.85,
+ P:{dmg:5.8,touch:.5,mag:6,rate:.35,shot:.55,reload:1.8,lock:.05,lockMax:.5,boomR:90,boom:.5,boomHit:.2,dumpN:3,dump:3,hopN:2,hopRed:.5,lastX:2.1,lastStun:.4,burstT:12,burstDur:5,burstRate:.3,bigMagT:5,bigMag:10,aimT:2,crit:2.5},
+ passive:p=>['Vũ Trang Hiện Đại',`Súng luôn tự ngắm địch. Băng ${p.mag} viên, mỗi viên ×${p.shot} Dame, bắn mỗi ${p.rate}s, hết đạn nạp ${p.reload}s. Mỗi lần chạm tường nạp ngay 1 viên. Chạm địch gây ${pc(p.touch)} Dame.`],
+ evo:p=>[[['Khóa Mục Tiêu',`Mỗi viên trúng: +${pc(p.lock)} sát thương đạn (tối đa +${pc(p.lockMax)}, mất khi nạp đạn).`],['Đạn Nảy','Đạn nảy một lần khi chạm tường.'],['Đạn Nổ',`Đạn trúng địch thêm ${pc(p.boomHit)}, chạm tường thì nổ lan ${pc(p.boom)} sát thương.`]],
+  [['Xả Băng',`${p.dumpN} lần chạm tường: nạp đầy và xả hết băng nhanh gấp ${p.dump}.`],['Nhảy Lùi',`${p.hopN} lần bị chạm: bật lùi, giảm ${pc(p.hopRed)} sát thương 1s, nạp đầy băng.`],['Viên Cuối',`Viên cuối mỗi băng ×${p.lastX} Dame và choáng ${p.lastStun}s.`]],
+  [['Băng Đạn Nổ',`Mỗi ${p.burstT}s: ${p.burstDur}s bắn nhanh hơn ${pc(p.burstRate)}, mọi viên đều nổ.`],['Băng Mở Rộng',`Sau ${p.bigMagT}s: băng ${p.bigMag} viên.`],['Ngắm Bắn',`${p.aimT}s không bị chạm: viên kế ×${p.crit} Dame.`]]]}
 };
+/* đơn vị phụ do tướng tạo ra trong trận */
+const UNITS={turret:{name:'Ụ pháo',c1:'#ffb347',c2:'#8a4b12',hp:30,spd:0,bounce:1,knock:1,size:.85,P:{dmg:0}},decoy:{name:'Bóng giả',c1:'#d070ff',c2:'#5a1f8a',hp:20,spd:1.15,bounce:1,knock:.5,size:.9,P:{dmg:0}},okta:{name:'Oktava',c1:'#8f7bd8',c2:'#2a1c52',hp:36,spd:.85,bounce:1,knock:1.6,size:1.25,P:{dmg:0}}};
 const ITEMS={
  edge:{name:'Lưỡi Mài',cost:4,ico:'⚔',d:'Dame cộng thêm +1'},
  armor:{name:'Giáp Thép',cost:2,ico:'⛨',d:'Máu tối đa +25'},
@@ -61,5 +105,6 @@ const ITEMS={
  rage:{name:'Mặt Nạ Nộ',cost:3,ico:'♆',d:'Dưới 40% máu: sát thương +35%'}
 };
 G.HEROES=HEROES;G.ITEMS=ITEMS;G.HKEYS=Object.keys(HEROES);G.IKEYS=Object.keys(ITEMS);
+for(const k in UNITS)Object.defineProperty(HEROES,k,{value:UNITS[k]});
 G.MAX_ITEMS=3;
 })(typeof globalThis!=='undefined'?globalThis:self);
