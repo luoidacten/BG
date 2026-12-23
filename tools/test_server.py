@@ -7,7 +7,8 @@ import server
 from aiohttp import ClientSession, web, WSServerHandshakeError
 
 U = "http://127.0.0.1:8791"
-OK = {"h": "koda", "ev": [0, 1, 2], "items": ["armor", "edge"]}
+OK = {"h": "koda", "ev": [0, 1, 2], "items": ["armor", "edge"], "aim": 450}
+ST = {"hp": 40.5, "used": False, "phx": False}
 
 async def until(ws, t):
     while True:
@@ -39,15 +40,20 @@ async def main():
         a, b, *_ = await pair(s)                               # trận đủ 3 vòng
         for rd in (1, 2, 3):
             assert (await until(a, "prep"))["round"] == rd; await until(b, "prep")
-            for bad in (None, [], {**OK, "h": []}, {**OK, "ev": [0, 1, 7]}, {**OK, "items": {}}, {**OK, "items": ["edge"] * 2}, {**OK, "items": ["x"]},
+            for bad in (None, [], {**OK, "aim": 3600}, {**OK, "aim": 1.5}, {**OK, "h": []}, {**OK, "ev": [0, 1, 7]}, {**OK, "items": {}}, {**OK, "items": ["edge"] * 2}, {**OK, "items": ["x"]},
                         {**OK, "items": ["armor", "ward", "ice", "boots"]}, *([{**OK, "items": ["edge", "fang"]}] if rd == 1 else [])):
                 await a.send_json({"t": "ball", "ball": bad, "round": rd})
             await a.send_json({"t": "ball", "ball": {**OK, "h": "elara"}, "round": rd + 1})   # sai vòng
             await a.send_str("không phải json"); await a.send_json([1])
-            await b.send_json({"t": "ball", "ball": OK, "round": rd}); await a.send_json({"t": "ball", "ball": OK, "round": rd})
+            mine = {**OK, "h": ("koda", "elara", "florian")[rd - 1]}     # A thua nên phải đổi bóng, B thắng nên giữ bóng
+            if rd > 1:
+                await a.send_json({"t": "ball", "ball": OK, "round": rd})                          # bóng đã vỡ
+                await b.send_json({"t": "ball", "ball": {**OK, "h": "elara"}, "round": rd})        # bỏ bóng đang trụ sân
+            await b.send_json({"t": "ball", "ball": {**OK, "ev": [2, 2, 2]} if rd > 1 else OK, "round": rd}); await a.send_json({"t": "ball", "ball": mine, "round": rd})
             fa, fb = await until(a, "fight"), await until(b, "fight")
-            assert fa["seed"] == fb["seed"] and fa["balls"] == fb["balls"] == [OK, OK]
-            for w in (a, b): await w.send_json({"t": "result", "w": 1, "h": "x", "round": rd})
+            assert fa["seed"] == fb["seed"] and fa["balls"] == fb["balls"] == [mine, {**OK, **ST} if rd > 1 else OK], fa["balls"]
+            await a.send_json({"t": "result", "w": 1, "h": "x", "round": rd, "s": {"hp": 9999}})     # máu bậy bị bỏ qua
+            for w in (a, b): await w.send_json({"t": "result", "w": 1, "h": "x", "round": rd, "s": ST})
             assert (await until(a, "scored"))["score"] == [0, rd]
             await asyncio.sleep(1.2)                           # chờ hồi hạn mức chống spam
         o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "score"
@@ -60,7 +66,7 @@ async def main():
         await until(b, "resumed"); assert (await until(b, "prep"))["n"] == pr["n"]; await until(b, "foeready"); await until(a, "foeback")
         await b.send_json({"t": "ball", "ball": OK, "round": 1}); await until(b, "fight"); await until(a, "fight")
         await asyncio.sleep(2)                                 # quá GRACE mà không bị xử thua oan
-        await a.send_json({"t": "result", "w": 0, "h": "1", "round": 1}); await b.send_json({"t": "result", "w": 1, "h": "2", "round": 1})
+        await a.send_json({"t": "result", "w": 0, "h": "1", "round": 1, "s": ST}); await b.send_json({"t": "result", "w": 1, "h": "2", "round": 1, "s": ST})
         m = await until(a, "scored"); assert m["desync"] and m["score"] == [0, 0]              # hai máy lệch kết quả
         await a.close(); o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "quit"  # không quay lại → thua
         await b.close()

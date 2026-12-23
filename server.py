@@ -4,7 +4,7 @@ import asyncio, json, os, random, re, secrets, socket, sys, time
 from aiohttp import web, WSMsgType
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-PREP_TIME, WIN_ROUNDS, GRACE = 75, 3, 25          # GRACE: số giây chờ người rớt mạng quay lại
+PREP_TIME, NEXT_TIME, WIN_ROUNDS, GRACE = 80, 50, 3, 25   # GRACE: số giây chờ người rớt mạng quay lại
 START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian"}
 ITEMS = {"edge": 4, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
@@ -37,7 +37,9 @@ def valid_ball(b, rnd):
     """1 bóng, 3 tiến hóa, tối đa 3 trang bị khác nhau, không đắt hơn số vàng có thể kiếm được tới vòng này."""
     if not isinstance(b, dict):
         return None
-    h, ev, items = b.get("h"), b.get("ev"), b.get("items")
+    h, ev, items, aim = b.get("h"), b.get("ev"), b.get("items"), b.get("aim")
+    if type(aim) is not int or not 0 <= aim < 3600:     # hướng phóng, tính bằng phần mười độ
+        return None
     if not isinstance(h, str) or h not in HEROES:
         return None
     if not isinstance(ev, list) or len(ev) != 3 or any(type(x) is not int or x not in (0, 1, 2) for x in ev):
@@ -46,13 +48,22 @@ def valid_ball(b, rnd):
         return None
     if len(set(items)) != len(items) or sum(ITEMS[x] for x in items) > START_GOLD + ROUND_GOLD * (rnd - 1):
         return None
-    return {"h": h, "ev": ev, "items": items}
+    return {"h": h, "ev": ev, "items": items, "aim": aim}
+
+
+def valid_state(s):
+    """Trạng thái bóng thắng, mang sang hiệp sau."""
+    if not isinstance(s, dict) or type(s.get("hp")) not in (int, float) or not 0 < s["hp"] <= 200:
+        return None
+    return {"hp": s["hp"], "used": s.get("used") is True, "phx": s.get("phx") is True}
 
 
 class Match:
+    """Mỗi bên một đội 3 bóng, đánh lần lượt 1v1. Bóng thắng ở lại sân với số máu còn lại; điểm = số bóng địch đã hạ."""
     def __init__(self, a, b):
         self.p, self.score, self.round = [a, b], [0, 0], 0
         self.balls, self.res, self.over, self.timer = [None, None], [None, None], False, None
+        self.live, self.dead = [None, None], [set(), set()]
         for p in self.p:
             p.match, p.token, p.log = self, secrets.token_urlsafe(18), []
             tokens[p.token] = p
@@ -73,8 +84,9 @@ class Match:
     async def prep(self):
         self.round += 1
         self.balls, self.res = [None, None], [None, None]
-        await self.both(t="prep", round=self.round, sec=PREP_TIME, score=list(self.score))
-        self.arm(PREP_TIME + 12, self.late)
+        sec = PREP_TIME if self.round == 1 else NEXT_TIME
+        await self.both(t="prep", round=self.round, sec=sec, score=list(self.score))
+        self.arm(sec + 12, self.late)
 
     async def late(self):
         """Hết giờ mà chưa chọn xong → xử thua cả trận."""
@@ -86,8 +98,12 @@ class Match:
         if self.over or rnd != self.round or self.balls[i]:
             return
         b = valid_ball(b, self.round)
-        if not b:
+        if not b or b["h"] in self.dead[i]:
             return
+        if self.live[i]:                       # bóng còn sống phải ở lại sân, giữ nguyên tiến hóa và máu
+            if b["h"] != self.live[i]["h"]:
+                return
+            b.update(self.live[i])
         self.balls[i] = b
         await self.p[1 - i].send(t="foeready")
         if all(self.balls):
@@ -97,22 +113,34 @@ class Match:
     async def stuck(self):
         if not self.over and None in self.res:
             got = [r for r in self.res if r]
-            await (self.settle(got[0]["w"]) if got else self.finish(-1, "timeout"))
+            await (self.settle(got[0]["w"], got[0]["s"]) if got else self.finish(-1, "timeout"))
 
-    async def result(self, i, w, h, rnd):
+    async def result(self, i, w, h, rnd, st):
         if self.over or rnd != self.round or not all(self.balls) or self.res[i] or type(w) is not int or w not in (-1, 0, 1):
             return
-        self.res[i] = {"w": w, "h": str(h)[:60]}
+        st = valid_state(st)
+        if w >= 0 and not st:
+            return
+        self.res[i] = {"w": w, "h": str(h)[:60], "s": st if w >= 0 else None}
         if all(self.res):
             a, b = self.res
-            await self.settle(a["w"] if a == b else -1, a != b)
+            await self.settle(a["w"], a["s"], a != b)
 
-    async def settle(self, w, desync=False):
-        if w >= 0:
-            self.score[w] += 1
+    async def settle(self, w, st, desync=False):
+        if desync:
+            w = -1                             # hai máy lệch nhau: hiệp này không tính
+        else:
+            for i in (0, 1):
+                b = self.balls[i]
+                if i == w:
+                    self.live[i] = {"h": b["h"], "ev": b["ev"], **st}
+                else:
+                    self.live[i] = None
+                    self.dead[i].add(b["h"])
+                    self.score[1 - i] += 1
         await self.both(t="scored", w=w, score=list(self.score), desync=desync)
         if max(self.score) >= WIN_ROUNDS:
-            await self.finish(0 if self.score[0] > self.score[1] else 1, "score")
+            await self.finish(-1 if self.score[0] == self.score[1] else int(self.score[1] > self.score[0]), "score")
         elif self.round >= 9:
             await self.finish(-1 if self.score[0] == self.score[1] else int(self.score[1] > self.score[0]), "score")
         else:
@@ -226,7 +254,7 @@ async def ws_handler(req):
                 if t == "ball":
                     await p.match.ball(i, m.get("ball"), m.get("round"))
                 elif t == "result":
-                    await p.match.result(i, m.get("w"), m.get("h"), m.get("round"))
+                    await p.match.result(i, m.get("w"), m.get("h"), m.get("round"), m.get("s"))
                 elif t == "quit":
                     await p.match.finish(1 - i, "quit")
     finally:

@@ -1,7 +1,11 @@
 # BG – Bóng Đấu
 Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 
-**Gacha 3 bóng (giữ cả trận) → mỗi vòng: mua trang bị → chọn 1 bóng + 3 tiến hóa → đánh.** Thắng 3 vòng trước là thắng trận. Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
+**Gacha ra đội 3 bóng → mỗi hiệp: mua trang bị → kéo chọn hướng phóng → đánh 1v1.**
+- Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
+- Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
+
+Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
 ## Chạy
 ```
@@ -40,9 +44,9 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 
 ## Khác với TUONG_MAU.md
 Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng nghìn trận 1v1 mô phỏng (số hiện tại nằm trong `js/heroes.js`):
-- Dame gốc của các tướng (trừ Classic) khoảng 1.75–3.4 thay vì 1; Classic tăng 0.3 mỗi lần chạm thay vì 2.
+- Dame gốc của các tướng (trừ Classic) khoảng 1.7–3.7 thay vì 1; Classic tăng 0.27 mỗi lần chạm thay vì 2.
 - **Florian:** chạy đi nhặt hoa, nhặt được thì tụ lực 0.3s rồi Đâm Lao xuyên qua địch (bản mẫu là lao tới chỗ hoa).
-- Bóng bị hút nhẹ về phía địch để va chạm liên tục. Từ giây 32 sát thương tăng dần để trận luôn kết thúc.
+- Bóng bị hút nhẹ về phía địch để va chạm liên tục. Từ giây 42 sát thương tăng dần để trận luôn kết thúc.
 - Bỏ hệ thống sao vì shop không còn bán bóng.
 
 ## Giới hạn hiện tại
