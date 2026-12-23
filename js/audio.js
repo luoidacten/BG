@@ -30,6 +30,14 @@ const S={
  big(){tone('sawtooth',90,24,.5,.35);tone('sine',110,24,.6,.9);hiss('lowpass',2600,70,.55,.75)},
  clang(){const r=R();tone('square',1900*r,1750,.16,.09);tone('triangle',2850*r,2700,.4,.16);tone('triangle',4100*r,3900,.28,.08);hiss('highpass',5000,8000,.08,.25)},
  roar(){tone('sawtooth',110,260,.35,.16);hiss('bandpass',400,1500,.4,.35,0,1.5)},
+ cut(){hiss('highpass',4200*R(),7800,.06,.16);tone('triangle',2100*R(),1500,.04,.05)},
+ slash(){hiss('bandpass',900,5200,.2,.5,0,1.2);tone('sawtooth',210*R(),50,.26,.26);tone('triangle',2400,1500,.22,.1,.05);tone('sine',90,28,.35,.7,.04)},
+ bat(){tone('square',760*R(),330,.05,.3);tone('triangle',1240,620,.12,.35);hiss('bandpass',2400,700,.08,.5,0,.8);tone('sine',150,40,.2,.6)},
+ whoosh(){hiss('bandpass',2600,420,.42,.5,0,1.6);tone('sine',620,150,.4,.12)},
+ bite(){hiss('bandpass',1500,3200,.05,.4,0,2);hiss('lowpass',1200,240,.12,.4,.05);tone('square',170*R(),70,.1,.2)},
+ sip(){tone('sine',240*R(),430,.09,.16);hiss('bandpass',600,1300,.08,.12,0,4)},
+ sleep(){tone('sine',660,440,.3,.14);tone('sine',550,330,.4,.12,.18)},
+ ting(){tone('triangle',2200*R(),2180,.28,.1);tone('triangle',3300,3270,.2,.06)},
  block(){tone('square',1250*R(),1180,.12,.1);tone('triangle',2100,2000,.22,.15)},
  dash(){hiss('bandpass',500,2600,.18,.22,0,2)},charge(){tone('sine',280,900,.28,.09)},
  stun(){tone('triangle',1300,900,.1,.13);tone('triangle',1500,1000,.12,.12,.09)},
@@ -44,7 +52,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80};
+const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300};
 A.sfx=(k,p)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});

@@ -1,4 +1,4 @@
-importScripts('../js/heroes.js','../js/sim.js');
+importScripts('../js/heroes.js','../js/heroes3.js','../js/sim.js','../js/sim3.js');
 // Chạy n trận 1v1 ngẫu nhiên, trả về thắng/thua theo tướng và theo từng tiến hóa
 onmessage=m=>{const{n,seed,P,mix}=m.data;if(P)for(const h in P)Object.assign(HEROES[h],P[h].H||{}),Object.assign(HEROES[h].P,P[h].P||{});
  let s=seed;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},out={h:{},v:{},e:{},t:[],draw:0,left:0,n:0,mm:0};

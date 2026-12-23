@@ -1,6 +1,6 @@
 /* Vẽ tướng bằng vector: dùng chung cho sân đấu, shop, gacha, thư viện */
 (function(G){'use strict';
-const INK='#120c2c',T=Math.PI*2;
+const INK=G.INK='#120c2c',T=Math.PI*2;
 function circ(c,x,y,r){c.beginPath();c.arc(x,y,r,0,T)}
 function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
 function fs(c,f,w){c.fillStyle=f;c.fill();if(w){c.lineWidth=w;c.strokeStyle=INK;c.lineJoin='round';c.stroke()}}
@@ -121,7 +121,9 @@ const D={
  turret(c){circ(c,0,0,.6);fs(c,'#5d6b86',.08);for(let i=0;i<4;i++){const a=i*T/4+T/8;circ(c,Math.cos(a)*.78,Math.sin(a)*.78,.1);fs(c,'#ffd23f',.05)}}
 };
 D.decoy=D.alice;D.monkey=D.wukong;
+const BK={};G.DRAW={circ,poly,fs,eyes,brow};G.FACE=D;G.BACK=BK;
 function back(c,h,t){ // phần nhô ra ngoài bóng
+ if(BK[h]){BK[h](c,t);return}
  if(h==='roxie')for(const q of[-1,1]){c.beginPath();c.moveTo(q*.7,-.4);c.quadraticCurveTo(q*1.5,-.75,q*1.32,.12);c.quadraticCurveTo(q*1.1,-.1,q*.85,.1);c.closePath();fs(c,'#e8622c',.055)}
  if(h==='alice'||h==='decoy'){c.save();c.translate(.12,-.86);c.rotate(.16);c.beginPath();c.moveTo(-.42,0);c.lineTo(-.5,-.66);c.quadraticCurveTo(0,-.8,.5,-.66);c.lineTo(.42,0);c.closePath();fs(c,'#3a1560',.055);c.fillStyle='#ff4fa3';c.fillRect(-.44,-.2,.88,.17);c.beginPath();c.ellipse(0,.02,.78,.15,0,0,T);fs(c,'#3a1560',.055);c.restore()}
  if(h==='lyra')for(const q of[-1,1]){c.beginPath();c.moveTo(q*.75,-.35);c.quadraticCurveTo(q*1.4,-.2,q*1.15,.35);c.quadraticCurveTo(q*1.45,.55,q*1.05,.85);c.quadraticCurveTo(q*1,.4,q*.7,.3);c.closePath();fs(c,'#2f8fd6',.055)}
@@ -148,5 +150,4 @@ G.drawHero=function(c,h,x,y,r,o){o=o||{};const H=G.HEROES[h];c.save();c.translat
  c.restore()};
 /* Ảnh tĩnh cho giao diện */
 G.heroCanvas=function(h,size){const k=document.createElement('canvas'),d=Math.min(2,devicePixelRatio||1);k.width=k.height=size*d;k.style.width=k.style.height=size+'px';k.className='hero-c';const c=k.getContext('2d');c.scale(d,d);G.drawHero(c,h,size/2,size*.56,size*.335,{t:.3,ly:.1});k.setAttribute('role','img');k.setAttribute('aria-label',G.HEROES[h].name);return k};
-G.INK=INK;
 })(globalThis);

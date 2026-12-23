@@ -7,7 +7,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PREP_TIME, NEXT_TIME, WIN_ROUNDS, GRACE = 80, 50, 3, 25   # GRACE: số giây chờ người rớt mạng quay lại
 START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian",
-          "roxie", "alice", "lyra", "borg", "aria", "zero", "wukong", "boran", "ariston"}
+          "roxie", "alice", "lyra", "borg", "aria", "zero", "wukong", "boran", "ariston",
+          "kip", "kazuki", "tsukiyo", "ryoma", "mirage", "phong", "harika", "hakari", "dracula", "batter"}
 ITEMS = {"edge": 4, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
          "thorn": 3, "potion": 3, "ice": 2, "rage": 3}
 PUBLIC = ("js", "css", "audio", "tools", "pwa")
