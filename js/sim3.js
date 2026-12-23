@@ -56,13 +56,13 @@ R.kip={init(b,P){b.pt=P.pts;b.ptF=0;b.slide=0;b.realm=0;b.backT=0},
  wall(S,b,P,ev,nx,ny){const e=S.near(b);if(!e)return;const l=len(e.x-b.x,e.y-b.y);
   if(ev[0]===1){if(kipPay(b))S.at(b,e,{type:'kknife',r:11,d:.7,on:(S,p,q)=>{if(q&&!q.dead&&!b.dead)b.kt={e:q,t:P.knifeT};return false}},950);return}
   if(l<b.r+e.r+30||!kipPay(b))return;const[x,y]=dir(b,e),d=Math.min(l-b.r-e.r-12,ev[0]===0?P.riftD:P.blink);if(ev[0]===0)b.rift={x:b.x,y:b.y,t:P.riftT};kipTp(S,b,b.x+x*d,b.y+y*d);const v=SPEED*b.spd;b.vx=x*v;b.vy=y*v},
- dmg(S,b,e,d,P,ev){return b.slide>S.t?d*(ev[0]===2?P.slideX2:P.slideX):d},
+ dmg(S,b,e,d,P,ev){return b.slide>S.t?d*(ev[0]===2?P.slideX2:P.slideX)*(ev[2]===1&&late(b,P.ptsT2)?P.driftX:1):d},
  pure:(S,b)=>b.slide>S.t,
  def:(S,b,s,a,type)=>type==='hit'&&b.slide>S.t?a*b.P.slideDef:a,
  foe(S,b,e,P,ev){b.slide=0;if(ev[1]===2&&b.c.foe%P.refundN===0){b.pt=Math.min(kipMax(b),b.pt+1);S.e('focus',{b:b.id})}
   if(b.hole>0){const[x,y]=dir(b,e);S.push(e,x,y,P.holeKnock,b)}},
  by(S,b,e,P,ev){if(b.rift){const r=b.rift;b.rift=null;S.tp(b,r.x,r.y);S.e('boom',{x:r.x,y:r.y,r:110,c:'magic'});S.area(b,r.x,r.y,85,q=>{S.hurt(q,b.dmg*P.riftX,b,'boom');S.stun(q,P.riftStun)});S.say(b,'VẾT NỨT!')}
-  if(ev[1]===0&&b.c.by%P.holeN===0&&!(b.hole>0)&&kipPay(b)){b.hole=P.holeT;S.say(b,'VÒM XOÁY!');const[x,y]=dir(b,e);S.push(e,x,y,P.holeKnock,b)}},
+  if(ev[1]===0&&b.c.by%P.holeN===0&&!(b.hole>0)&&kipPay(b)){b.hole=P.holeT;S.say(b,'VÒM XOÁY!');const[x,y]=dir(b,e);S.hurt(e,b.dmg*P.holeX,b,'boom');S.push(e,x,y,P.holeKnock,b)}},
  block(S,b,p){if(b.backT<=S.t&&p.vx*b.vx+p.vy*b.vy>0){b.backT=S.t+b.P.backT;return true}return false}};
 
 /* ================= KAZUKI ================= */
@@ -75,7 +75,7 @@ R.kazuki={init(b,P){b.nn=100;b.ang2=b.ang;b.beat='';b.yi=0;b.k=0;b.par=0},
   if(b.chaos){const q=b.chaos;b.immune=Math.max(b.immune,.1);if((q.t-=DT)<=0){q.t=.09;if(q.n--<=0||q.e.dead)b.chaos=null;else{const a=S.rnd()*TAU,o=q.e.r+b.r+14;S.tp(b,q.e.x+dcos(a)*o,q.e.y+dsin(a)*o);S.hurt(q.e,b.dmg*P.chaosX,b,'cut')}}return}
   if(ev[2]===0&&b.C>=P.parryT*b.cd&&l<b.r+e.r+45&&yn(b,P.parryC)){b.C=0;b.par=P.parryDur;b.immune=Math.max(b.immune,P.parryDur);S.say(b,'THỦ THẾ!')}
   if(ev[2]===1&&b.C>=P.domainT*b.cd&&l<420&&yn(b,P.domainC)){b.C=0;S.say(b,'TRẢM VỰC!');const[x,y]=dir(b,e);S.zone(b,{k:'domain',x:e.x,y:e.y,r:P.domainR,t:P.domainDur,fn:(S,z)=>{S.foes(b,q=>{const dx=z.x-q.x,dy=z.y-q.y,m=len(dx,dy);if(m<z.r+q.r*.5&&!q.fix){if(q.immune<=0){q.vx+=dx/m*700*DT;q.vy+=dy/m*700*DT}if(!(z.a[q.id]>S.t)){z.a[q.id]=S.t+P.domainTick;S.hurt(q,b.dmg*P.domainX,b,'cut')}}})}});S.pierce(b,x,y,l+150,1)}},
- armHit(S,b,e,A,P,ev){let m=A.i?P.rHit:P.lHit;const x=(A.x1+e.x)/2,y=(A.y1+e.y)/2;if(b.mg){b.mg=false;m*=P.mergeX;b.yi=Math.min(10,b.yi+1);S.e('focus',{b:b.id});if(ev[2]===2&&late(b,P.doubleT))S.heal(b,1.5)}
+ armHit(S,b,e,A,P,ev){let m=A.i?P.rHit:P.lHit;const x=(A.x1+e.x)/2,y=(A.y1+e.y)/2;if(b.mg){b.mg=false;m*=P.mergeX;b.yi=Math.min(10,b.yi+1);S.e('focus',{b:b.id});if(ev[2]===2&&late(b,P.doubleT))S.heal(b,P.ynHeal)}
   const right=A.i&&ev[0]===1&&yn(b,P.rightC);if(right)m*=P.rightX;S.hurt(e,b.dmg*m,b,'sword',x,y);S.push(e,A.c,A.s,right?P.rightPush:80,b);b.beat=(b.bt>S.t?b.beat:'').slice(-1)+(A.i?'P':'T');b.bt=S.t+2;b.k++;
   if(!A.i&&ev[0]===0&&yn(b,P.leftC)){b.fx=A.c;b.fy=A.s;S.e('fan',{b:b.id,x:b.x,y:b.y,fx:A.c,fy:A.s,r:P.coneR,deg:100});S.cutShots(b,p=>S.inCone(b,p,P.coneR,100));S.foes(b,q=>{if(S.cone(b,q,P.coneR,100,A.c,A.s))S.hurt(q,b.dmg*P.leftX,b,'cut')})}
   if(e.dead)return;if(ev[1]===1&&b.yi>=P.chaosNeed){b.yi=0;b.chaos={e,n:P.chaosN,t:0};b.immune=.2;S.say(b,'LOẠN VŨ!');return}
@@ -115,7 +115,7 @@ R.tsukiyo={init(b,P){b.nn=100;b.sh=P.sN;b.sf=0;b.th=.6;b.tri=0;b.fan=0;b.shade=0
 const link=(b,S)=>b.ch&&S.t-b.chT<(b.ev[0]===1?b.P.chainT2:b.P.chainT)?b.ch:'';
 const ryHit=(S,b,P,ev,name)=>{b.ch='';b.ki=Math.min(P.kiMax,b.ki+1);b.cb=S.t-b.cbT<P.longT?b.cb+1:1;b.cbT=S.t;S.say(b,name);if(ev[2]===1&&late(b,P.heartT))S.heal(b,P.heartHeal);if(ev[2]===2&&late(b,P.endlessT))b.em+=P.endless;
  if(ev[1]===0&&b.ki>=P.kiMax){b.ki=0;const e=S.near(b);if(e)S.at(b,e,{type:'kibeam',r:30,d:P.beam,pierce:true,eat:true,life:1.4},1300)}};
-const ryX=(S,b,P,ev)=>(ev[1]===1&&S.t-b.cbT<P.longT&&(b.cb+1)%P.longN===0?P.longX:1);
+const ryX=(S,b,P,ev)=>(ev[1]===1&&S.t-b.cbT<P.longT&&(b.cb+1)%P.longN===0?P.longX:1)*(ev[0]===1?P.fastX:1);
 R.ryoma={init(b){b.ch='';b.chT=0;b.ki=0;b.cb=0;b.cbT=-9;b.em=1;b.bh=-9},
  atk:(S,b,a)=>a*b.em,
  wall(S,b,P,ev){const e=S.near(b),k=link(b,S),x=ryX(S,b,P,ev);if(!e)return;

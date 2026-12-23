@@ -28,6 +28,7 @@ async def pair(s):
 async def main():
     js = open(os.path.join(ROOT, "js/heroes.js"), encoding="utf-8").read()   # giá và tên phải khớp hai bên
     assert dict((k, int(v)) for k, v in re.findall(r"(\w+):\{name:'[^']+',cost:(\d+),ico", js)) == server.ITEMS
+    js += open(os.path.join(ROOT, "js/heroes3.js"), encoding="utf-8").read()
     assert set(re.findall(r"^(\w+):\{name", js, re.M)) == server.HEROES
     server.GRACE = 1.5
     r = web.AppRunner(server.make()); await r.setup(); await web.TCPSite(r, "127.0.0.1", 8791).start()

@@ -5,7 +5,16 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 15 tướng: 6 tướng gốc theo `TUONG_MAU.md` và 6 tướng đợt 2 theo `TUONG_DOT2.md` (Roxie, Alice, Lyra, Borg, Aria, Zero) và nhóm Nộ của đợt 3 theo `TUONG_DOT3.md` (Wukong, Boran, Ariston). Chạm vào bóng ngoài sảnh để xem nội tại.
+Có 25 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+
+| Nhóm | Tướng |
+|---|---|
+| Khởi đầu | Classic, Elara, Valerius, Koda, Florian, Ignatius |
+| Kỳ tài | Roxie, Alice, Lyra, Borg, Aria, Zero |
+| Nộ | Wukong, Boran, Ariston |
+| Nội năng | Kip, Kazuki, Tsukiyo |
+| Combo | Ryoma, Mirage, Thanh Phong |
+| Săn mồi | Harika, Hakari, Dracula, Batter |
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -32,9 +41,10 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 ## Cấu trúc
 | File | Việc |
 |---|---|
-| `js/heroes.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
+| `js/heroes.js`, `js/heroes3.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
 | `js/sim.js` | Lõi trận đấu, tất định theo seed |
-| `js/render.js`, `js/art.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
+| `js/sim3.js` | Luật 10 tướng mới (bảng `RULE`) và hệ dùng chung: hướng mặt, vùng cảnh báo, Đánh Văng, Bám, Ngủ |
+| `js/render.js`, `js/render3.js`, `js/art.js`, `js/art3.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `server.py` | Ghép trận, phòng, tính điểm |
@@ -42,7 +52,7 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 | `tools/test_server.py` | Kiểm tra server |
 
 ## Thêm tướng
-1. Thêm mục vào `HEROES` trong `js/heroes.js`. 2. Thêm luật vào `js/sim.js`. 3. Thêm mặt vào `D` trong `js/art.js`. 4. Thêm tên vào `HEROES` trong `server.py`. 5. Chạy `bal()`.
+1. Thêm mục vào `js/heroes3.js` và tên vào một nhóm trong `GROUPS`. 2. Thêm luật `R.ten` trong `js/sim3.js`. 3. Thêm mặt trong `js/art3.js`, vũ khí và đạn trong `js/render3.js`. 4. Thêm tên vào `HEROES` trong `server.py`. 5. Chạy `bal()`.
 
 ## Khác với TUONG_MAU.md
 Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng nghìn trận 1v1 mô phỏng (số hiện tại nằm trong `js/heroes.js`):
@@ -63,6 +73,19 @@ Luật giữ theo bản thiết kế, số đã chỉnh qua mô phỏng (xem `js
 - Valerius, Wukong, Boran, Ariston dùng chung một hệ vũ khí (`arms`, `weapons`, `armHit` trong `js/sim.js`). Hai vũ khí địch chạm nhau thì cả hai đảo chiều quay.
 - Khác với TUONG_DOT3.md: Dame gốc cao hơn vì sân rộng; Khí Ấn tồn tại 15s; đủ 100 Côn Thức thì cú kế luôn gắn Khí Ấn; Trực Thích thúc về phía địch; Ariston trúng đạn cũng tích Đức Tin; Liệt Đao tính trong 3.2s; Boran gây thêm sát thương khi đóng băng địch và khi Cuồng Phong.
 - Florian đang Đâm Lao không bị vũ khí quay chém.
+
+## Khác với TUONG_DOT3.md và TUONG_MOI_DOT4.md
+Luật giữ theo thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroes3.js`). Khác đáng kể:
+- **Thanh Phong:** chạm tường kéo thước gió 5, chạm địch đẩy 20, vì sân rộng nên chạm tường nhiều hơn hẳn.
+- **Dracula, Koda (Cắn Giữ):** khi đang bám thì trườn dần ra sau lưng nạn nhân. Nạn nhân phải bật tường nhanh mới đập được kẻ bám.
+- **Kip:** khi vừa dịch chuyển chỉ chịu nửa sát thương chạm. Vòm Xoáy gây thêm sát thương.
+- **Hakari, Song Kiếm:** chém cả sau lưng và cứ nhát trúng thứ 2 thì chém kép.
+- **Batter:** Thế Gậy ngắn hơn (2.2s), hết giờ mà địch chưa vào tầm thì chờ thêm tối đa 1s.
+- **Harika:** Trảm Rộng, Phán Quyết và Kiếm Phản mạnh hơn bản thiết kế.
+- **Đánh Văng:** bay với tốc độ 1400, miễn nhiễm lại 1.5s sau khi hết bay.
+- **Koda:** Mùi Máu Tươi được thay bằng Cắn Giữ.
+- Sửa kèm: Ignatius Dịch Chuyển nổ ở chỗ cũ, Zero Nhảy Lùi có thêm giáp, Borg Nổi Điên tăng cả Dame.
+- Chưa làm: Bạch Diệp và Joker (phụ lục đợt 3).
 
 ## Giới hạn hiện tại
 Gacha, vàng và kết quả tính ở máy người chơi. Server kiểm tra trang bị không vượt số vàng có thể kiếm được và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự chọn 3 bóng. Cần chuyển gacha lên server trước khi làm xếp hạng nghiêm túc.

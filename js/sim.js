@@ -273,7 +273,7 @@ onFoe(b,e,mine){ // sau khi đã tính sát thương
  case'borg':{b.rush=false;const l=len(e.x-b.x,e.y-b.y),x=(e.x-b.x)/l,y=(e.y-b.y)/l;
   if(ev[0]===0&&this.t-b.A>P.grabCd&&!e.dead&&e.kind!=='turret'&&e.immune<=0){b.A=this.t;const o=b.r+e.r+6;e.x=clamp(b.x-x*o,this.lo+e.r,this.hi-e.r);e.y=clamp(b.y-y*o,this.lo+e.r,this.hi-e.r);e.vx=e.vy=0;this.say(b,'QUẬT!');this.push(e,-x,-y,P.grab,b,P.grabStun)}
   else if(b.c.foe%(ev[0]===1?P.hook2:P.hookN)===0){this.stun(e,P.hookStun);this.push(e,x,y,P.hookPush,b);this.say(b,'ĐẤM MÓC!')}
-  if(ev[0]===2&&b.hp<b.max*P.heatAt)e.hot={s:b,t:P.heatT,a:0};if(ev[1]===2&&b.c.foe%P.madN===0&&b.mad<5){b.mad++;this.say(b,'NỔI ĐIÊN!')}break}
+  if(ev[0]===2&&b.hp<b.max*P.heatAt)e.hot={s:b,t:P.heatT,a:0};if(ev[1]===2&&b.c.foe%P.madN===0&&b.mad<5){b.mad++;b.dmg+=P.madD;this.say(b,'NỔI ĐIÊN!')}break}
  case'florian':this.sealHit(b,e);if(ev[0]===0&&!e.dead&&!(b.tf>this.t)&&!this.flowers.some(f=>f.on===e.id&&f.src===b.id)){b.tf=this.t+P.stick;this.flowers.push({x:e.x,y:e.y,src:b.id,on:e.id,t:0})}break;
  }
  const K=RULE[b.h];if(K&&K.foe)K.foe(this,b,e,P,ev)
@@ -293,9 +293,9 @@ onBy(b,e){
  case'ariston':this.addNu(b,P.fHurt);if(ev[1]===0&&b.c.by%P.guardN===0&&b.guard<=0){b.guard=P.guardT;this.say(b,'THẾ THỦ!')}
   if(ev[1]===1&&b.c.by%P.prayN===0&&b.hp<b.max*.5){b.regen=P.prayT;b.regenV=P.prayHeal;this.say(b,'LỜI NGUYỆN!')}break;
  case'aria':this.note(b,2);if(ev[1]===0&&b.c.by%P.rideN===0&&this.kid(b,'okta')){b.ride=P.rideT;this.say(b,'GẮN KẾT!')}break;
- case'zero':if(ev[1]===1&&b.c.by%P.hopN===0){this.push(b,-dx,-dy,650);b.guard=1;b.mag=this.magMax(b);b.load=0;this.e('dash',{b:b.id})}break;
+ case'zero':if(ev[1]===1&&b.c.by%P.hopN===0){this.push(b,-dx,-dy,650);b.guard=1;b.ward=Math.max(b.ward,P.hopSh);b.mag=this.magMax(b);b.load=0;this.e('dash',{b:b.id})}break;
  case'ignatius':if(ev[1]===1&&b.c.by%2===0){let bx=b.x,by=b.y,m=-1;for(let i=0;i<6;i++){const sz=this.hi-this.lo-120,x=this.lo+60+this.rnd()*sz,y=this.lo+60+this.rnd()*sz;let q=1e9;for(const o of this.balls)if(o!==b&&!o.dead)q=Math.min(q,len(o.x-x,o.y-y)*(o.team===b.team?2:1));if(q>m){m=q;bx=x;by=y}}
-   this.e('blink',{b:b.id,x:b.x,y:b.y,x2:bx,y2:by});b.x=bx;b.y=by;this.e('boom',{x:bx,y:by,r:160,c:'fire'});this.area(b,bx,by,130,q=>{const k=len(q.x-bx,q.y-by);this.hurt(q,b.dmg*P.blink,b,'boom');this.mark(b,q,2);this.push(q,(q.x-bx)/k,(q.y-by)/k,500)});this.fire(b,this.near(b),false)}break;
+   const ox=b.x,oy=b.y;this.e('blink',{b:b.id,x:ox,y:oy,x2:bx,y2:by});b.x=bx;b.y=by;this.e('boom',{x:ox,y:oy,r:160,c:'fire'});this.area(b,ox,oy,130,q=>{const k=len(q.x-ox,q.y-oy);this.hurt(q,b.dmg*P.blink,b,'boom');this.mark(b,q,2);this.push(q,(q.x-ox)/k,(q.y-oy)/k,500)});this.fire(b,this.near(b),false)}break;
  case'florian':if(ev[1]===2&&b.c.by%3===0){b.guard=P.guard;b.immune=Math.max(b.immune,P.guard);this.say(b,'THẾ THỦ!')}break;
  }
  const K=RULE[b.h];if(K&&K.by)K.by(this,b,e,P,ev)
