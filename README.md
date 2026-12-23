@@ -1,5 +1,7 @@
 # BG – Bóng Đấu
-Game web đấu bóng 3v3: **Cửa hàng → Gacha 3 bóng → chọn 3 tiến hóa mỗi bóng → đánh theo vòng**. Thắng 3 vòng trước là thắng trận.
+Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
+
+**Gacha 3 bóng (giữ cả trận) → mỗi vòng: mua trang bị → chọn 1 bóng + 3 tiến hóa → đánh.** Thắng 3 vòng trước là thắng trận. Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
 ## Chạy
 ```
@@ -7,6 +9,14 @@ pip install -r requirements.txt
 python server.py
 ```
 Mở http://localhost:8770. Thử online một mình: mở hai tab, cùng bấm "Đấu online".
+
+### Điện thoại đấu với PC (cùng Wi-Fi)
+```
+python server.py --lan
+```
+Mở địa chỉ "Điện thoại" mà server in ra. Nếu Windows hỏi tường lửa thì cho phép ở mạng riêng (Private).
+
+Rớt mạng giữa trận: có 25 giây để tự nối lại, quá giờ mới bị xử thua.
 
 ## Đưa lên mạng
 Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy được "Đấu với máy").
@@ -29,7 +39,11 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 1. Thêm mục vào `HEROES` trong `js/heroes.js`. 2. Thêm luật vào `js/sim.js`. 3. Thêm mặt vào `D` trong `js/art.js`. 4. Thêm tên vào `HEROES` trong `server.py`. 5. Chạy `bal()`.
 
 ## Khác với TUONG_MAU.md
-Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng nghìn trận mô phỏng: Dame gốc của các tướng (trừ Classic) là 2–4 thay vì 1, Classic tăng 0.45 mỗi lần chạm thay vì 2, Elara bắn mỗi 1.4s và có 90 máu. Bóng bị hút nhẹ về phía địch để va chạm liên tục. Từ giây 32 sát thương tăng dần để trận luôn kết thúc.
+Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng nghìn trận 1v1 mô phỏng (số hiện tại nằm trong `js/heroes.js`):
+- Dame gốc của các tướng (trừ Classic) khoảng 1.75–3.4 thay vì 1; Classic tăng 0.3 mỗi lần chạm thay vì 2.
+- **Florian:** chạy đi nhặt hoa, nhặt được thì tụ lực 0.3s rồi Đâm Lao xuyên qua địch (bản mẫu là lao tới chỗ hoa).
+- Bóng bị hút nhẹ về phía địch để va chạm liên tục. Từ giây 32 sát thương tăng dần để trận luôn kết thúc.
+- Bỏ hệ thống sao vì shop không còn bán bóng.
 
 ## Giới hạn hiện tại
-Shop, gacha và kết quả tính ở máy người chơi. Server kiểm tra đội hình đúng dạng và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự cho mình 3★. Cần chuyển kinh tế lên server trước khi làm xếp hạng nghiêm túc.
+Gacha, vàng và kết quả tính ở máy người chơi. Server kiểm tra trang bị không vượt số vàng có thể kiếm được và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự chọn 3 bóng. Cần chuyển gacha lên server trước khi làm xếp hạng nghiêm túc.

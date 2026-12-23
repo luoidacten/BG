@@ -1,58 +1,68 @@
-"""Server BG: phục vụ file game + ghép trận online qua WebSocket.  Chạy: python server.py [cổng]"""
-import asyncio, json, os, random, re, sys, time
+"""Server BG: phục vụ file game + ghép trận 1v1 online qua WebSocket.
+Chạy: python server.py [cổng] [--lan]   (--lan: cho điện thoại cùng Wi-Fi vào)"""
+import asyncio, json, os, random, re, secrets, socket, sys, time
 from aiohttp import web, WSMsgType
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-PREP_TIME, WIN_ROUNDS = 75, 3
+PREP_TIME, WIN_ROUNDS, GRACE = 75, 3, 25          # GRACE: số giây chờ người rớt mạng quay lại
+START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian"}
-ITEMS = {None, "edge", "armor", "boots", "fang", "spring", "hourglass", "ward", "glove"}
-PUBLIC = ("js", "css", "audio", "tools")
-queue, rooms = [], {}
+ITEMS = {"edge": 4, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
+         "thorn": 3, "potion": 3, "ice": 2, "rage": 3}
+PUBLIC = ("js", "css", "audio", "tools", "pwa")
+queue, rooms, tokens = [], {}, {}
 
 
 class Player:
     def __init__(self, ws):
         self.ws, self.name, self.match, self.room = ws, "Khách", None, None
+        self.token, self.log, self.gone = None, [], None
 
-    async def send(self, **m):
-        if not self.ws.closed:
+    async def raw(self, m):
+        if self.ws and not self.ws.closed:
             try:
-                await self.ws.send_json(m)
-            except (ConnectionError, RuntimeError):
+                await asyncio.wait_for(self.ws.send_json(m), 5)
+            except (ConnectionError, RuntimeError, asyncio.TimeoutError):
                 pass
 
+    async def send(self, **m):
+        """Tin trong trận được đánh số và giữ lại để gửi bù khi người chơi nối lại."""
+        if self.token:
+            m["n"] = len(self.log) + 1
+            self.log.append(m)
+        await self.raw(m)
 
-def valid_team(t):
-    """Kiểm tra đội hình: đúng 3 bóng khác nhau, tiến hóa 0-2, sao 1-3."""
-    if not isinstance(t, list) or len(t) != 3:
+
+def valid_ball(b, rnd):
+    """1 bóng, 3 tiến hóa, tối đa 3 trang bị khác nhau, không đắt hơn số vàng có thể kiếm được tới vòng này."""
+    if not isinstance(b, dict):
         return None
-    out = []
-    for b in t:
-        if not isinstance(b, dict):
-            return None
-        h, ev, star, item = b.get("h"), b.get("ev"), b.get("star"), b.get("item")
-        if not isinstance(h, str) or h not in HEROES or type(star) is not int or star not in (1, 2, 3):
-            return None
-        if not (item is None or isinstance(item, str)) or item not in ITEMS:
-            return None
-        if not isinstance(ev, list) or len(ev) != 3 or any(type(x) is not int or x not in (0, 1, 2) for x in ev):
-            return None
-        out.append({"h": h, "ev": ev, "star": star, "item": item})
-    return out if len({b["h"] for b in out}) == 3 else None
+    h, ev, items = b.get("h"), b.get("ev"), b.get("items")
+    if not isinstance(h, str) or h not in HEROES:
+        return None
+    if not isinstance(ev, list) or len(ev) != 3 or any(type(x) is not int or x not in (0, 1, 2) for x in ev):
+        return None
+    if not isinstance(items, list) or len(items) > MAX_ITEMS or any(not isinstance(x, str) or x not in ITEMS for x in items):
+        return None
+    if len(set(items)) != len(items) or sum(ITEMS[x] for x in items) > START_GOLD + ROUND_GOLD * (rnd - 1):
+        return None
+    return {"h": h, "ev": ev, "items": items}
 
 
 class Match:
     def __init__(self, a, b):
         self.p, self.score, self.round = [a, b], [0, 0], 0
-        self.teams, self.res, self.over, self.timer = [None, None], [None, None], False, None
-        a.match = b.match = self
+        self.balls, self.res, self.over, self.timer = [None, None], [None, None], False, None
+        for p in self.p:
+            p.match, p.token, p.log = self, secrets.token_urlsafe(18), []
+            tokens[p.token] = p
 
     async def both(self, **m):
         await asyncio.gather(*(p.send(**m) for p in self.p))
 
     async def start(self):
         for i, p in enumerate(self.p):
-            await p.send(t="match", side=i, foe=self.p[1 - i].name, need=WIN_ROUNDS)
+            await p.send(t="match", side=i, foe=self.p[1 - i].name, token=p.token)
         await self.prep()
 
     def arm(self, sec, fn):
@@ -62,24 +72,26 @@ class Match:
 
     async def prep(self):
         self.round += 1
-        self.teams, self.res = [None, None], [None, None]
-        await self.both(t="prep", round=self.round, sec=PREP_TIME, score=self.score)
+        self.balls, self.res = [None, None], [None, None]
+        await self.both(t="prep", round=self.round, sec=PREP_TIME, score=list(self.score))
         self.arm(PREP_TIME + 12, self.late)
 
     async def late(self):
-        """Hết giờ mà chưa gửi đội → xử thua cả trận."""
-        miss = [i for i in (0, 1) if self.teams[i] is None]
+        """Hết giờ mà chưa chọn xong → xử thua cả trận."""
+        miss = [i for i in (0, 1) if self.balls[i] is None]
         if miss and not self.over:
             await self.finish(-1 if len(miss) == 2 else 1 - miss[0], "timeout")
 
-    async def team(self, i, t):
-        t = valid_team(t)
-        if self.over or self.teams[i] or not t:
+    async def ball(self, i, b, rnd):
+        if self.over or rnd != self.round or self.balls[i]:
             return
-        self.teams[i] = t
+        b = valid_ball(b, self.round)
+        if not b:
+            return
+        self.balls[i] = b
         await self.p[1 - i].send(t="foeready")
-        if all(self.teams):
-            await self.both(t="fight", seed=random.getrandbits(32), teams=self.teams)
+        if all(self.balls):
+            await self.both(t="fight", seed=random.getrandbits(32), balls=self.balls, round=self.round)
             self.arm(150, self.stuck)
 
     async def stuck(self):
@@ -87,10 +99,10 @@ class Match:
             got = [r for r in self.res if r]
             await (self.settle(got[0]["w"]) if got else self.finish(-1, "timeout"))
 
-    async def result(self, i, w, h):
-        if self.over or not all(self.teams) or self.res[i] or type(w) is not int or w not in (-1, 0, 1):
+    async def result(self, i, w, h, rnd):
+        if self.over or rnd != self.round or not all(self.balls) or self.res[i] or type(w) is not int or w not in (-1, 0, 1):
             return
-        self.res[i] = {"w": w, "h": str(h)[:40]}
+        self.res[i] = {"w": w, "h": str(h)[:60]}
         if all(self.res):
             a, b = self.res
             await self.settle(a["w"] if a == b else -1, a != b)
@@ -98,7 +110,7 @@ class Match:
     async def settle(self, w, desync=False):
         if w >= 0:
             self.score[w] += 1
-        await self.both(t="scored", w=w, score=self.score, desync=desync)
+        await self.both(t="scored", w=w, score=list(self.score), desync=desync)
         if max(self.score) >= WIN_ROUNDS:
             await self.finish(0 if self.score[0] > self.score[1] else 1, "score")
         elif self.round >= 9:
@@ -112,9 +124,20 @@ class Match:
         self.over = True
         if self.timer:
             self.timer.cancel()
-        await self.both(t="over", w=w, why=why, score=self.score)
+        await self.both(t="over", w=w, why=why, score=list(self.score))
         for p in self.p:
             p.match = None
+            if p.gone:
+                p.gone.cancel()
+                p.gone = None
+            # giữ kết quả thêm một lúc cho người đang rớt mạng xem lại
+            asyncio.get_running_loop().call_later(GRACE, tokens.pop, p.token, None)
+
+    async def drop(self, p):
+        """Rớt mạng: chờ GRACE giây rồi mới xử thua."""
+        i = self.p.index(p)
+        await self.p[1 - i].send(t="foegone", sec=GRACE)
+        p.gone = asyncio.get_running_loop().call_later(GRACE, lambda: asyncio.ensure_future(self.finish(1 - i, "quit")))
 
 
 def leave(p):
@@ -125,18 +148,44 @@ def leave(p):
         p.room = None
 
 
+def fresh(p):
+    """Bắt đầu tìm trận mới: bỏ thẻ của trận cũ."""
+    leave(p)
+    p.token, p.log = None, []
+
+
+async def resume(ws, m):
+    p = tokens.get(m.get("token")) if isinstance(m.get("token"), str) else None
+    seen = m.get("seen")
+    if not p or type(seen) is not int or seen < 0:
+        await ws.send_json({"t": "lost"})
+        return None
+    old, p.ws = p.ws, ws
+    if p.gone:
+        p.gone.cancel()
+        p.gone = None
+        if p.match:
+            await p.match.p[1 - p.match.p.index(p)].send(t="foeback")
+    if old is not ws and not old.closed:
+        asyncio.ensure_future(old.close())
+    await p.raw({"t": "resumed"})
+    for x in p.log[seen:]:
+        await p.raw(x)
+    return p
+
+
 async def ws_handler(req):
-    ws = web.WebSocketResponse(heartbeat=20, max_msg_size=8192)
+    ws = web.WebSocketResponse(heartbeat=10, max_msg_size=8192)
     await ws.prepare(req)
-    p, tokens, last = Player(ws), 30.0, time.monotonic()
+    p, allow, last = Player(ws), 30.0, time.monotonic()
     try:
         async for msg in ws:
             if msg.type != WSMsgType.TEXT:
                 break
             now = time.monotonic()
-            tokens, last = min(30.0, tokens + (now - last) * 10), now
-            tokens -= 1
-            if tokens < 0:
+            allow, last = min(30.0, allow + (now - last) * 10), now
+            allow -= 1
+            if allow < 0:
                 break
             try:
                 m = json.loads(msg.data)
@@ -145,60 +194,55 @@ async def ws_handler(req):
             if not isinstance(m, dict):
                 continue
             t = m.get("t")
-            if t == "hello":
-                p.name = re.sub(r"[^\w \-]", "", str(m.get("name", "")))[:14].strip() or "Khách"
-                await p.send(t="hi", online=len(req.app["ws"]))
-            elif t == "queue" and not p.match:
+            if t == "resume" and not p.match:
                 leave(p)
+                p = await resume(ws, m) or p
+            elif t == "hello":
+                p.name = re.sub(r"[^\w \-]", "", str(m.get("name", "")))[:14].strip() or "Khách"
+            elif t == "queue" and not p.match:
+                fresh(p)
                 if queue:
                     await Match(queue.pop(0), p).start()
                 else:
                     queue.append(p)
                     await p.send(t="queued")
             elif t == "create" and not p.match:
-                leave(p)
+                fresh(p)
                 code = "".join(random.choices("ABCDEFGHJKMNPQRSTUVWXYZ23456789", k=5))
                 rooms[code], p.room = p, code
                 await p.send(t="room", code=code)
             elif t == "join" and not p.match:
-                code = str(m.get("code", "")).upper().strip()
-                host = rooms.get(code)
+                host = rooms.get(str(m.get("code", "")).upper().strip())
                 if not host or host is p:
-                    await p.send(t="err", m="Không tìm thấy phòng này")
+                    await p.raw({"t": "err", "m": "Không tìm thấy phòng này"})
                 else:
-                    leave(p)
+                    fresh(p)
                     leave(host)
                     await Match(host, p).start()
             elif t == "cancel":
                 leave(p)
             elif p.match:
                 i = p.match.p.index(p)
-                if t == "team":
-                    await p.match.team(i, m.get("team"))
+                if t == "ball":
+                    await p.match.ball(i, m.get("ball"), m.get("round"))
                 elif t == "result":
-                    await p.match.result(i, m.get("w"), m.get("h"))
+                    await p.match.result(i, m.get("w"), m.get("h"), m.get("round"))
                 elif t == "quit":
                     await p.match.finish(1 - i, "quit")
     finally:
-        leave(p)
-        req.app["ws"].discard(ws)
-        if p.match:
-            await p.match.finish(1 - p.match.p.index(p), "quit")
+        if p.ws is ws:                     # nếu đã nối lại bằng kết nối khác thì bỏ qua
+            leave(p)
+            if p.match:
+                await p.match.drop(p)
     return ws
 
 
 async def ws_entry(req):
     # chặn trang web khác mở kết nối hộ người chơi
     origin = req.headers.get("Origin")
-    allow = os.environ.get("BG_ORIGIN", "").split(",")
-    if origin and origin.split("://")[-1] != req.host and origin not in allow:
+    if origin and origin.split("://")[-1] != req.host and origin not in os.environ.get("BG_ORIGIN", "").split(","):
         raise web.HTTPForbidden()
-    marker = object()
-    req.app["ws"].add(marker)
-    try:
-        return await ws_handler(req)
-    finally:
-        req.app["ws"].discard(marker)
+    return await ws_handler(req)
 
 
 @web.middleware
@@ -215,7 +259,6 @@ async def index(_):
 
 def make():
     app = web.Application(middlewares=[nocache])
-    app["ws"] = set()
     app.router.add_get("/", index)
     app.router.add_get("/index.html", index)
     app.router.add_get("/ws", ws_entry)
@@ -224,6 +267,23 @@ def make():
     return app
 
 
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("192.0.2.1", 9))        # không gửi gì, chỉ hỏi hệ điều hành dùng card mạng nào
+        return s.getsockname()[0]
+    except OSError:
+        return "?"
+    finally:
+        s.close()
+
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT") or (sys.argv[1] if len(sys.argv) > 1 else 8770))
-    web.run_app(make(), host=os.environ.get("HOST", "127.0.0.1"), port=port)
+    sys.stdout.reconfigure(encoding="utf-8")
+    args = [a for a in sys.argv[1:] if a != "--lan"]
+    lan = "--lan" in sys.argv
+    port = int(os.environ.get("PORT") or (args[0] if args else 8770))
+    print(f"PC này:      http://localhost:{port}")
+    if lan:
+        print(f"Điện thoại:  http://{lan_ip()}:{port}   (cùng Wi-Fi)")
+    web.run_app(make(), host=os.environ.get("HOST", "0.0.0.0" if lan else "127.0.0.1"), port=port, print=None)

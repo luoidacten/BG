@@ -1,12 +1,13 @@
 """Kiểm tra server: python tools/test_server.py (tự mở server ở cổng riêng)"""
-import asyncio, os, sys
+import asyncio, os, re, sys
 sys.stdout.reconfigure(encoding="utf-8")
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 import server
 from aiohttp import ClientSession, web, WSServerHandshakeError
 
 U = "http://127.0.0.1:8791"
-OK = [{"h": h, "ev": [0, 1, 2], "star": 1, "item": None} for h in ("classic", "koda", "elara")]
+OK = {"h": "koda", "ev": [0, 1, 2], "items": ["armor", "edge"]}
 
 async def until(ws, t):
     while True:
@@ -21,9 +22,13 @@ async def pair(s):
     await b.send_json({"t": "join", "code": code.lower()})
     ma, mb = await until(a, "match"), await until(b, "match")
     assert (ma["side"], mb["side"]) == (0, 1) and "<" not in mb["foe"]
-    return a, b
+    return a, b, ma, mb
 
 async def main():
+    js = open(os.path.join(ROOT, "js/heroes.js"), encoding="utf-8").read()   # giá và tên phải khớp hai bên
+    assert dict((k, int(v)) for k, v in re.findall(r"(\w+):\{name:'[^']+',cost:(\d+),ico", js)) == server.ITEMS
+    assert set(re.findall(r"^(\w+):\{name", js, re.M)) == server.HEROES
+    server.GRACE = 1.5
     r = web.AppRunner(server.make()); await r.setup(); await web.TCPSite(r, "127.0.0.1", 8791).start()
     async with ClientSession() as s:
         for p in ("/server.py", "/.git/config", "/js/../server.py", "/js/%2e%2e/server.py", "/TUONG_MAU.md"):
@@ -31,27 +36,37 @@ async def main():
         try:
             await s.ws_connect(U + "/ws", headers={"Origin": "https://evil.example"}); assert 0, "origin lạ lọt qua"
         except WSServerHandshakeError as e: assert e.status == 403
-        a, b = await pair(s)                                   # trận đủ 3 vòng
-        for rd in range(3):
-            assert (await until(a, "prep"))["round"] == rd + 1; await until(b, "prep")
-            for bad in (None, [], [1, 2, 3], OK[:2], [OK[0]] * 3, [{**OK[0], "h": []}, *OK[1:]], [{**OK[0], "star": 9}, *OK[1:]], [{**OK[0], "ev": [0, 1, 7]}, *OK[1:]], [{**OK[0], "item": {}}, *OK[1:]]):
-                await a.send_json({"t": "team", "team": bad})
+        a, b, *_ = await pair(s)                               # trận đủ 3 vòng
+        for rd in (1, 2, 3):
+            assert (await until(a, "prep"))["round"] == rd; await until(b, "prep")
+            for bad in (None, [], {**OK, "h": []}, {**OK, "ev": [0, 1, 7]}, {**OK, "items": {}}, {**OK, "items": ["edge"] * 2}, {**OK, "items": ["x"]},
+                        {**OK, "items": ["armor", "ward", "ice", "boots"]}, *([{**OK, "items": ["edge", "fang"]}] if rd == 1 else [])):
+                await a.send_json({"t": "ball", "ball": bad, "round": rd})
+            await a.send_json({"t": "ball", "ball": {**OK, "h": "elara"}, "round": rd + 1})   # sai vòng
             await a.send_str("không phải json"); await a.send_json([1])
-            await b.send_json({"t": "team", "team": OK}); await a.send_json({"t": "team", "team": OK})
-            fa, fb = await until(a, "fight"), await until(b, "fight"); assert fa == fb
-            await a.send_json({"t": "result", "w": 1, "h": "x"}); await b.send_json({"t": "result", "w": 1, "h": "x"})
-            assert (await until(a, "scored"))["score"] == [0, rd + 1]
+            await b.send_json({"t": "ball", "ball": OK, "round": rd}); await a.send_json({"t": "ball", "ball": OK, "round": rd})
+            fa, fb = await until(a, "fight"), await until(b, "fight")
+            assert fa["seed"] == fb["seed"] and fa["balls"] == fb["balls"] == [OK, OK]
+            for w in (a, b): await w.send_json({"t": "result", "w": 1, "h": "x", "round": rd})
+            assert (await until(a, "scored"))["score"] == [0, rd]
             await asyncio.sleep(1.2)                           # chờ hồi hạn mức chống spam
         o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "score"
         await a.close(); await b.close()
-        a, b = await pair(s)                                   # hai máy lệch kết quả → không tính
-        for w in (a, b): await w.send_json({"t": "team", "team": OK})
-        await until(a, "fight"); await a.send_json({"t": "result", "w": 0, "h": "1"}); await b.send_json({"t": "result", "w": 1, "h": "2"})
-        m = await until(a, "scored"); assert m["desync"] and m["score"] == [0, 0]
-        await a.close(); o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "quit"   # rớt mạng → đối thủ thắng
+
+        a, b, ma, mb = await pair(s)                           # rớt mạng giữa trận rồi nối lại
+        pr = await until(a, "prep"); await b.close(); assert (await until(a, "foegone"))["sec"]
+        await a.send_json({"t": "ball", "ball": OK, "round": 1})
+        b = await s.ws_connect(U + "/ws"); await b.send_json({"t": "resume", "token": mb["token"], "seen": mb["n"]})
+        await until(b, "resumed"); assert (await until(b, "prep"))["n"] == pr["n"]; await until(b, "foeready"); await until(a, "foeback")
+        await b.send_json({"t": "ball", "ball": OK, "round": 1}); await until(b, "fight"); await until(a, "fight")
+        await asyncio.sleep(2)                                 # quá GRACE mà không bị xử thua oan
+        await a.send_json({"t": "result", "w": 0, "h": "1", "round": 1}); await b.send_json({"t": "result", "w": 1, "h": "2", "round": 1})
+        m = await until(a, "scored"); assert m["desync"] and m["score"] == [0, 0]              # hai máy lệch kết quả
+        await a.close(); o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "quit"  # không quay lại → thua
         await b.close()
-        c = await s.ws_connect(U + "/ws"); await c.send_json({"t": "queue"}); await until(c, "queued"); await c.close(); await asyncio.sleep(.2)
-        assert not server.queue and not server.rooms          # không để lại người chờ ma
+        c = await s.ws_connect(U + "/ws"); await c.send_json({"t": "resume", "token": "bậy", "seen": 0}); await until(c, "lost")
+        await c.send_json({"t": "queue"}); await until(c, "queued"); await c.close(); await asyncio.sleep(2)
+        assert not server.queue and not server.rooms and not server.tokens
         c = await s.ws_connect(U + "/ws")
         for _ in range(80):
             try: await c.send_json({"t": "x"})
