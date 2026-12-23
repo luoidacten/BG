@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 12 tướng: 6 tướng gốc theo `TUONG_MAU.md` và 6 tướng đợt 2 theo `TUONG_DOT2.md` (Roxie, Alice, Lyra, Borg, Aria, Zero). Chạm vào bóng ngoài sảnh để xem nội tại.
+Có 15 tướng: 6 tướng gốc theo `TUONG_MAU.md` và 6 tướng đợt 2 theo `TUONG_DOT2.md` (Roxie, Alice, Lyra, Borg, Aria, Zero) và nhóm Nộ của đợt 3 theo `TUONG_DOT3.md` (Wukong, Boran, Ariston). Chạm vào bóng ngoài sảnh để xem nội tại.
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -58,6 +58,11 @@ Luật giữ theo bản thiết kế, số đã chỉnh qua mô phỏng (xem `js
 - Alice: đủ 100 Náo Nhiệt thì sinh ngay một bóng giả.
 - Borg: Đấu Trường La Mã chỉ mở khi địch ở gần.
 - Zero: Đạn Nổ nổ lan khi chạm tường, trúng thẳng thì thêm 20% sát thương.
+
+## Vũ khí quay quanh và thanh Nộ
+- Valerius, Wukong, Boran, Ariston dùng chung một hệ vũ khí (`arms`, `weapons`, `armHit` trong `js/sim.js`). Hai vũ khí địch chạm nhau thì cả hai đảo chiều quay.
+- Khác với TUONG_DOT3.md: Dame gốc cao hơn vì sân rộng; Khí Ấn tồn tại 15s; đủ 100 Côn Thức thì cú kế luôn gắn Khí Ấn; Trực Thích thúc về phía địch; Ariston trúng đạn cũng tích Đức Tin; Liệt Đao tính trong 3.2s; Boran gây thêm sát thương khi đóng băng địch và khi Cuồng Phong.
+- Florian đang Đâm Lao không bị vũ khí quay chém.
 
 ## Giới hạn hiện tại
 Gacha, vàng và kết quả tính ở máy người chơi. Server kiểm tra trang bị không vượt số vàng có thể kiếm được và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự chọn 3 bóng. Cần chuyển gacha lên server trước khi làm xếp hạng nghiêm túc.

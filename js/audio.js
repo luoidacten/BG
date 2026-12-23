@@ -28,6 +28,8 @@ const S={
  pierce(){tone('triangle',700*R(),200,.07,.2);hiss('bandpass',3200,1200,.05,.25)},
  boom(){tone('sine',130,28,.42,.85);hiss('lowpass',1800,90,.38,.6)},
  big(){tone('sawtooth',90,24,.5,.35);tone('sine',110,24,.6,.9);hiss('lowpass',2600,70,.55,.75)},
+ clang(){const r=R();tone('square',1900*r,1750,.16,.09);tone('triangle',2850*r,2700,.4,.16);tone('triangle',4100*r,3900,.28,.08);hiss('highpass',5000,8000,.08,.25)},
+ roar(){tone('sawtooth',110,260,.35,.16);hiss('bandpass',400,1500,.4,.35,0,1.5)},
  block(){tone('square',1250*R(),1180,.12,.1);tone('triangle',2100,2000,.22,.15)},
  dash(){hiss('bandpass',500,2600,.18,.22,0,2)},charge(){tone('sine',280,900,.28,.09)},
  stun(){tone('triangle',1300,900,.1,.13);tone('triangle',1500,1000,.12,.12,.09)},
@@ -42,7 +44,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,charge:80};
+const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80};
 A.sfx=(k,p)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
