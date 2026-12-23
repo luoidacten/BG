@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf8><title>Cân bằng</title><body style="font:14px monospace;background:#111;color:#eee"><pre id=o>Mở console: await bal(4000)</pre>
+<script>
+async function bal(n=4000,P=null,seed=1,mix=false){const k=Math.min(6,Math.max(2,(navigator.hardwareConcurrency||4)-2)),t0=performance.now();
+ const R=await Promise.all([...Array(k)].map((_,i)=>new Promise((ok,no)=>{const w=new Worker('worker.js?'+Date.now());w.onmessage=m=>{ok(m.data);w.terminate()};w.onerror=e=>no(new Error(e.message+' '+e.lineno));w.postMessage({n:Math.ceil(n/k),seed:seed*7919+i*104729,P,mix})})));
+ const S={h:{},e:{},t:[],draw:0,left:0,n:0,mm:0};for(const r of R){for(const g of['h','e'])for(const x in r[g]){const a=S[g][x]=S[g][x]||[0,0,0];r[g][x].forEach((v,i)=>a[i]+=v)}S.t.push(...r.t);S.draw+=r.draw;S.left+=r.left;S.n+=r.n;S.mm+=r.mm}
+ S.t.sort((a,b)=>a-b);const q=p=>S.t[Math.floor(S.t.length*p)].toFixed(1);const f=o=>Object.keys(o).sort().map(x=>x+' '+(100*o[x][0]/o[x][1]).toFixed(1)+'% dmg'+(o[x][2]/o[x][1]).toFixed(0)).join('\n');
+ const s=`n=${S.n} hoà=${S.draw} trái=${(100*S.left/S.n).toFixed(1)}% lệch=${S.mm} t10=${q(.1)} t50=${q(.5)} t90=${q(.9)} ${(performance.now()-t0|0)}ms\n${f(S.h)}\n${f(S.e)}`;o.textContent=s;return s}
+</script>
