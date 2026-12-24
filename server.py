@@ -9,8 +9,9 @@ START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian",
           "roxie", "alice", "lyra", "borg", "aria", "zero", "wukong", "boran", "ariston",
           "kip", "kazuki", "tsukiyo", "ryoma", "mirage", "phong", "harika", "hakari", "dracula", "batter"}
-ITEMS = {"edge": 4, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
-         "thorn": 3, "potion": 3, "ice": 2, "rage": 3}
+ITEMS = {"edge": 4, "glove": 3, "rage": 3, "horn": 3, "fuse": 3, "venom": 3, "hammer": 4, "bell": 3,
+         "armor": 2, "ward": 2, "thorn": 3, "potion": 3, "fang": 3, "bubble": 3, "cloak": 3, "feather": 4,
+         "boots": 2, "spring": 2, "pogo": 2, "pinball": 3, "comet": 3, "compass": 2, "ice": 2, "hourglass": 2}
 PUBLIC = ("js", "css", "audio", "tools", "pwa")
 queue, rooms, tokens = [], {}, {}
 

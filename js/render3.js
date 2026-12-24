@@ -61,6 +61,14 @@ FX.over=(c,b,x,y,t,A)=>{const r=b.r;if(b.slp>0&&b.stun>0){c.fillStyle='#d8fff0';
  const L=FX.sym(b,A.sim.t);L.forEach(([s,col,on],i)=>{const X=x+(i-(L.length-1)/2)*30,Y=y+r+24;c.globalAlpha=on===0?.3:1;circ(c,X,Y,13);c.fillStyle=col;c.fill();ink(c,3.5);c.fillStyle='#fff';c.font='14px Bungee, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(s,X,Y+1);c.globalAlpha=1})};
 /* sự kiện */
 const EV=FX.ev;
+EV.snap=(A,e,b)=>{A.ring(b.x,b.y,b.r*2.2,'#fff',10,.22);A.kick(6);G.Snd.sfx('stretch')};
+EV.twang=(A,e,b)=>{for(const o of A.sim.balls)if(o.own===b&&o.kind==='okta'&&A.v[o.id])A.v[o.id].tw=1;A.ring(e.x,e.y,e.r,'#9ff0ff',e.h?22:13,.32);A.ring(e.x,e.y,e.r*.6,'#fff',8,.22);A.burst(e.x,e.y,e.h?20:10,['#9ff0ff','#ff9ee0','#fff'],460,10,.4);A.kick(e.h?13:5);if(e.h)A.stopF(.06);G.Snd.sfx('boing')};
+EV.pin=(A,e,b)=>{G.Snd.sfx('steel')};
+EV.bell=(A,e,b)=>{for(let i=0;i<3;i++)A.ring(e.x,e.y,e.r*(1-i*.22),'#ffd23f',14-i*3,.5-i*.08);G.Snd.sfx('bell')};
+EV.comet=(A,e,b)=>{A.ring(b.x,b.y,b.r*2,'#ff8a3d',12,.25);A.burst(b.x,b.y,14,['#ff8a3d','#ffd23f'],380,11);G.Snd.sfx('dash')};
+EV.hammer=(A,e,b)=>{A.ring(e.x,e.y,130,'#b9c4de',18,.28);A.burst(e.x,e.y,14,['#fff','#b9c4de'],520,11);A.kick(12);A.stopF(.05);G.Snd.sfx('clang')};
+EV.crit=(A,e,b)=>{A.ring(b.x,b.y,b.r*2.4,'#ff4d4d',14,.25);A.kick(8);G.Snd.sfx('bat')};
+EV.feather=(A,e,b)=>{A.ring(b.x,b.y,b.r*3.4,'#ff7a2a',22,.5);A.burst(b.x,b.y,34,['#ff7a2a','#ffd23f','#fff'],520,14,.8);A.kick(16);A.stopF(.1);G.Snd.sfx('star')};
 EV.fan=(A,e,b)=>{const a=Math.atan2(e.fy,e.fx);A.fans.push({x:e.x,y:e.y,a,r:e.r,h:Math.min(Math.PI,e.deg*Math.PI/360),l:e.big?.3:.13,m:e.big?.3:.13,c:e.bat?'#ffd23f':e.big?'#ff4a4a':'#9be8ff',big:e.big,f:e.cut?-1:1});if(e.bat)b.sw3=.25;b.v3=.12;if(e.big||e.bat){A.kick(e.bat?10:14);A.stopF(.05);G.Snd.sfx(e.bat?'bat':'slash')}else G.Snd.sfx('cut')};
 EV.line=(A,e)=>{const x=e.fx*1500,y=e.fy*1500;A.slashes.push({x:e.x+x/2,y:e.y+y/2,a:Math.atan2(y,x),s:800,l:.4,m:.4,w:e.w*1.1,c:'#ff4a4a'},{x:e.x+x/2,y:e.y+y/2,a:Math.atan2(y,x),s:800,l:.3,m:.3,w:e.w*.5});A.kick(26);A.stopF(.1);G.Snd.sfx('slash');G.Snd.sfx('big')};
 EV.cross=(A,e)=>{for(const a of[.78,-.78])A.slashes.push({x:e.x,y:e.y,a,s:120,l:.24,m:.24,w:17});A.kick(7);G.Snd.sfx('blade')};

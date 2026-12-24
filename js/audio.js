@@ -21,8 +21,10 @@ function tone(type,f0,f1,d,v,at=0){const t=ac.currentTime+at,o=ac.createOscillat
 function hiss(type,f0,f1,d,v,at=0,q=1){const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(sfx);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
 const R=()=>.92+Math.random()*.16;
 const S={
- hit(p=.5){const r=R();tone('sine',(190-p*60)*r,42,.13+p*.12,.55+p*.4);hiss('bandpass',(2600-p*1100)*r,500,.06+p*.05,.35+p*.35,0,.8);tone('square',900*r,180,.025,.12+p*.1);if(p>.65){tone('sine',95,30,.32,.7);hiss('lowpass',900,120,.22,.4)}},
- wall(p=.3){tone('triangle',260*R(),120,.07,.1+p*.1)},
+ hit(p=.5,n=0){const r=R();if(n>1){const f=392*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n-2)]/12);tone('triangle',f,f*.99,.16,.13+p*.08);tone('sine',f*2,f*2,.1,.05)}tone('sine',(190-p*60)*r,42,.13+p*.12,.55+p*.4);hiss('bandpass',(2600-p*1100)*r,500,.06+p*.05,.35+p*.35,0,.8);tone('square',900*r,180,.025,.12+p*.1);if(p>.65){tone('sine',95,30,.32,.7);hiss('lowpass',900,120,.22,.4)}},
+ wall(p=.3){tone('sine',(210+p*150)*R(),90,.1,.16+p*.2);tone('triangle',520*R(),260,.045,.06+p*.07)},
+ boing(){tone('sine',150,520,.12,.4);tone('triangle',520,180,.22,.22,.1);tone('sine',300,90,.3,.35,.12)},stretch(){tone('sawtooth',90,310,.16,.07);tone('sine',180,620,.16,.16)},
+ bell(){for(const[f,v]of[[660,.26],[1320,.14],[1762,.1],[2640,.05]])tone('sine',f,f*.995,.9,v)},steel(){tone('triangle',1500*R(),1400,.09,.09)},
  blade(){hiss('highpass',3000,7000,.09,.22);tone('triangle',1500*R(),2300,.1,.1);tone('sine',170,60,.1,.35)},
  arrow(){hiss('bandpass',1800,4200,.1,.16,0,3)},fire(){hiss('lowpass',500,1700,.2,.3)},
  pierce(){tone('triangle',700*R(),200,.07,.2);hiss('bandpass',3200,1200,.05,.25)},
@@ -56,7 +58,7 @@ const S={
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
 const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300};
-A.sfx=(k,p)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p)};
+A.sfx=(k,p,q)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p,q)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});
 })(globalThis);
