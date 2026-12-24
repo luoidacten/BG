@@ -35,14 +35,25 @@ Mở địa chỉ "Điện thoại" mà server in ra. Nếu Windows hỏi tườ
 
 Rớt mạng giữa trận: có 25 giây để tự nối lại, quá giờ mới bị xử thua.
 
-## Đưa lên mạng
-Giao diện chạy trên GitHub Pages: https://luoidacten.github.io/BG/. Pages không chạy được Python, nên phần online cần thêm một máy chủ. Cấu hình sẵn cho **Render** gói Free (`render.yaml`).
+## Chơi online
+Giao diện chạy trên GitHub Pages: https://luoidacten.github.io/BG/. Không cần máy chủ: **một trong hai máy kiêm luôn máy chủ** (`js/peer.js`).
+- **Đấu online**: ai vào trước thì máy người đó làm chủ trận, người sau nối thẳng tới.
+- **Phòng bạn bè**: máy tạo phòng làm chủ, gửi mã 5 ký tự cho bạn.
+- Hai máy tìm thấy nhau nhờ dịch vụ công cộng miễn phí của PeerJS, sau đó tin trong trận đi thẳng máy tới máy (WebRTC). Hai bên và dịch vụ này thấy địa chỉ IP của nhau, như mọi kết nối trực tiếp.
+- Máy khách rớt mạng có 25 giây để nối lại. Máy chủ trận thoát hẳn thì khách được xử thắng.
+- Có mạng (thường là 4G hoặc mạng công ty) không cho nối thẳng, game sẽ báo. Khi đó dùng chung Wi-Fi hoặc đổi mạng.
+- Máy làm chủ tự tính điểm nên không chống gian lận được như máy chủ riêng.
+
+Thử trên máy mình: `http://localhost:8770/?p2p=1` ở hai tab. Không thêm `?p2p=1` thì đi qua `server.py`.
+
+## Máy chủ riêng (khi cần)
+Cấu hình sẵn cho **Render** gói Free (`render.yaml`).
 
 ### Tạo máy chủ (làm một lần)
 1. Đăng ký ở https://render.com, chọn đăng nhập bằng GitHub.
 2. Mở https://render.com/deploy?repo=https://github.com/luoidacten/BG rồi bấm **Apply**.
 3. Chờ trạng thái **Live**, mở địa chỉ Render cấp kèm `/health` (ví dụ `https://bg-bong-dau.onrender.com/health`), thấy chữ `ok` là được.
-4. Điền `BG_SERVER='wss://bg-bong-dau.onrender.com/ws'` (theo địa chỉ thật) trong `js/net.js` rồi đẩy lên GitHub. Lúc này còn để trống nên trang Pages chỉ đấu với máy.
+4. Điền `BG_SERVER='wss://bg-bong-dau.onrender.com/ws'` (theo địa chỉ thật) trong `js/net.js` rồi đẩy lên GitHub. Điền rồi thì trang Pages dùng máy chủ thay cho đấu trực tiếp.
 
 Từ đó mỗi lần đẩy lên nhánh `main`, Render tự cập nhật máy chủ (trận đang đánh lúc đó sẽ bị ngắt).
 
@@ -63,6 +74,7 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 | `js/render.js`, `js/render3.js`, `js/render5.js`, `js/art.js`, `js/art3.js`, `js/art5.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
+| `js/peer.js` | Đấu trực tiếp hai máy, luật ghép trận dịch từ `server.py` |
 | `server.py` | Ghép trận, phòng, tính điểm |
 | `render.yaml`, `.python-version` | Cấu hình máy chủ online trên Render |
 | `tools/balance.html` | Mở qua server, gõ `await bal(4000)` ở console để đo tỉ lệ thắng |

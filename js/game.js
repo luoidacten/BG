@@ -68,8 +68,9 @@ function gearBook(){const T0=['Tất cả',...Object.keys(TG)],ks=G.IKEYS.filter
 async function online(kind,code){
  const wait=el('p',{},'Đang kết nối…');let quitted=false;modal(true,()=>{quitted=true;G.Net.stop();G.Net.raw({t:'cancel'})},el('h2',{},kind==='queue'?'Tìm đối thủ':'Phòng bạn bè'),wait,btn('Hủy',()=>close()));
  G.Net.on=msg=>{switch(msg.t){
+  case'dial':wait.textContent='Đã thấy đối thủ, đang nối thẳng hai máy…';break;
   case'waking':wait.textContent='Máy chủ đang ngủ, đang đánh thức… (khoảng 1 phút)';break;
-  case'queued':wait.textContent='Đang chờ người chơi khác…';break;
+  case'queued':wait.textContent=G.Net.p2p()?'Đang chờ người chơi khác… Máy bạn làm chủ trận này, giữ trang mở nhé.':'Đang chờ người chơi khác…';break;
   case'room':wait.replaceChildren('Gửi mã này cho bạn bè:',el('span',{class:'code',style:'display:block'},msg.code));break;
   case'err':close(false);toast(msg.m);break;
   case'match':close(false);begin('net',msg.side,msg.foe);break;
@@ -82,8 +83,8 @@ async function online(kind,code){
   case'resumed':toast('Đã nối lại');break;
   case'scored':if(M){M.srv=msg;if(msg.desync)toast('Hai máy ra kết quả khác nhau, vòng này không tính')}break;
   case'over':if(M){M.over=msg;if(M.phase!=='fight'&&M.phase!=='res')final()}break;
-  case'closed':close(false);if(M&&M.mode==='net'&&!M.over){toast('Mất kết nối server');hub()}break}};
- try{await G.Net.connect(P.name)}catch(e){if(quitted)return;close(false);toast(G.Net.none()?'Trang này chưa có máy chủ online. Bạn đấu với máy, hoặc chơi cùng Wi-Fi qua địa chỉ LAN.':'Chưa nối được máy chủ online. Bạn vẫn đấu với máy được.');return}
+  case'closed':close(false);if(M&&M.mode==='net'&&!M.over){toast('Mất kết nối');hub()}break}};
+ try{await G.Net.connect(P.name)}catch(e){if(quitted)return;close(false);toast(G.Net.none()?'Trình duyệt này không hỗ trợ đấu trực tiếp. Thử Chrome, Edge hoặc Safari mới.':'Chưa nối được máy chủ online. Bạn vẫn đấu với máy được.');return}
  if(quitted||$('#modal').hidden)return;G.Net.start(kind==='join'?{t:'join',code}:{t:kind})}
 function friends(){const i=el('input',{type:'text',maxlength:5,placeholder:'Mã 5 ký tự',style:'text-transform:uppercase','aria-label':'Mã phòng'});
  modal(true,null,el('h2',{},'Phòng bạn bè'),btn('Tạo phòng mới',()=>online('create'),'go'),el('div',{class:'row',style:'flex-wrap:nowrap'},i,btn('Vào',()=>i.value.trim()&&online('join',i.value.trim()),'me')),btn('Đóng',()=>close()))}
