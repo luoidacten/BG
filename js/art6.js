@@ -5,6 +5,7 @@ const mouth=(c,x0,y0,x1,y1,x2,y2,col)=>{c.lineWidth=.055;c.lineCap='round';c.str
 const blob=(c,x,y,L)=>{c.beginPath();c.moveTo(x,y);for(const[a,b,p,q]of L)c.quadraticCurveTo(a,b,p,q);c.closePath()};
 const skin=(c,col)=>{c.beginPath();c.ellipse(0,.16,.62,.6,0,0,T);fs(c,col,.05)};
 const line=(c,col,w,P)=>{c.lineWidth=w;c.strokeStyle=col;c.lineCap='round';c.lineJoin='round';c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+Object.assign(G.DRAW,{mouth,blob,skin,line});
 Object.assign(D,{
 /* sọ trắng trong mũ trùm, hốc mắt cháy tím */
 death(c,o){blob(c,-.86,.62,[[-1.06,-.4,-.5,-.8],[0,-1.04,.5,-.8],[1.06,-.4,.86,.62],[.6,.98,0,.96],[-.6,.98,-.86,.62]]);fs(c,'#2a2044',.05);

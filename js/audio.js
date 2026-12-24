@@ -59,6 +59,15 @@ const S={
  laser(p=0){tone('sawtooth',(p?2600:2000)*R(),p?180:340,p?.2:.11,p?.16:.1);tone('sine',p?1300:980,120,.12,.2);if(p)hiss('highpass',3000,7000,.12,.2)},
  radar(){for(let i=0;i<3;i++)tone('sine',1320,1310,.16,.18-i*.05,i*.17)},
  bugle(n=0){[[523,784],[587,880],[440,659]][n].forEach((f,i)=>{tone('square',f,f*1.005,.13,.07,i*.1);tone('triangle',f,f,.18,.13,i*.1)})},
+ rail(){tone('square',1500*R(),1420,.07,.09);tone('triangle',2300*R(),2200,.22,.12);tone('sine',180,70,.09,.3)},
+ horn(){for(const f of[311,392,466]){tone('sawtooth',f,f*.99,.34,.07);tone('triangle',f,f,.4,.1)}hiss('bandpass',2400,1200,.4,.12,0,2)},
+ tuva(){tone('sawtooth',147,196,.5,.15);tone('triangle',294,392,.5,.16);tone('sine',98,131,.55,.3);hiss('bandpass',500,900,.4,.1,0,3)},
+ gallop(){for(const a of[0,.055,.13])tone('sine',(190-a*300)*R(),70,.05,.32,a);hiss('lowpass',800,240,.16,.16)},
+ kazoo(){[523,659,587,784].forEach((f,i)=>{tone('sawtooth',f*R(),f*1.02,.09,.07,i*.075);tone('square',f*2,f*2,.07,.025,i*.075)})},
+ bubble(){tone('sine',380*R(),1150,.09,.26);tone('sine',760*R(),1500,.06,.12,.05)},
+ munch(){for(const a of[0,.09]){hiss('bandpass',1700,900,.045,.3,a,2);tone('triangle',320*R(),180,.05,.14,a)}},
+ violin(){const f=[392,440,523,587][Math.random()*4|0];tone('sawtooth',f,f*1.01,.24,.07);tone('sawtooth',f*1.5,f*1.5,.2,.035);tone('sine',90,50,.14,.3)},
+ guil(){hiss('highpass',2200,7600,.16,.4);tone('sawtooth',900,90,.16,.12);tone('sine',130,36,.24,.7,.1);tone('square',1400*R(),1300,.1,.09,.12)},
  sleep(){tone('sine',660,440,.3,.14);tone('sine',550,330,.4,.12,.18)},
  nt0(){tone('triangle',523,523,.32,.2);tone('sine',1046,1046,.2,.08)},nt1(){tone('triangle',659,659,.32,.2);tone('sine',1318,1318,.2,.08)},nt2(){tone('triangle',784,784,.32,.2);tone('sine',1568,1568,.2,.08)},
  song(){[523,659,784,1046].forEach((f,i)=>tone('triangle',f,f,.45,.17,i*.05))},
@@ -78,7 +87,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200};
+const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200,rail:90,horn:300,tuva:300,gallop:90,kazoo:250,bubble:70,munch:150,violin:180,guil:150};
 A.sfx=(k,p,q)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p,q)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});

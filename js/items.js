@@ -4,12 +4,12 @@
 (function(G){'use strict';
 const pc=v=>Math.round(v*100)+'%';
 const SYS={
- arm:{name:'vũ khí quay',h:['valerius','boran','wukong','ariston','tsukiyo','kazuki','phong','mirage','mira','death','gideon']},
+ arm:{name:'vũ khí quay',h:['valerius','boran','wukong','ariston','tsukiyo','kazuki','phong','mirage','mira','death','gideon','kurena','kurenaW']},
  nu:{name:'Nộ',h:['boran','wukong','ariston']},
  nn:{name:'Nội Năng',h:['tsukiyo','kazuki','kip']},
  combo:{name:'combo',h:['ryoma','phong','mirage','kazuki']},
- shot:{name:'đạn',h:['elara','zero','ignatius','lyra','roxie','tsukiyo','mira','seren','aurelia','percy','vector','raven']},
- unit:{name:'bóng phụ',h:['roxie','aria','alice','mirage','wukong','tesla','aurelia','victoria','raven']}};
+ shot:{name:'đạn',h:['elara','zero','ignatius','lyra','roxie','tsukiyo','mira','seren','aurelia','percy','vector','raven','rinneW','serenW']},
+ unit:{name:'bóng phụ',h:['roxie','aria','alice','mirage','wukong','tesla','aurelia','victoria','raven','serenW','rinneW','aureliaW']}};
 const ITEMS={
  /* ---- cơ bản ---- */
  edge:{name:'Lưỡi Mài',cost:5,tag:'Cơ bản',st:{D:1},P:{n:3,x:1.5},p:p=>['Mài Sắc',`Lần chạm địch thứ ${p.n} gây thêm sát thương bằng ${p.x} × Dame cộng thêm.`]},
@@ -65,7 +65,7 @@ const ITEMS={
 const ST={D:v=>`+${v} Dame`,hp:v=>`+${v} máu`,spd:v=>`${v>0?'+':'−'}${pc(Math.abs(v))} tốc`,bnc:v=>`+${pc(v)} bật`,leech:v=>`+${pc(v)} hút máu`};
 for(const k in ITEMS){const x=ITEMS[k],q=x.p(x.P);x.stat=Object.keys(x.st).map(s=>ST[s](x.st[s])).join(' · ');x.pn=q[0];x.d=q[1];x.leg=x.tag==='Huyền thoại'}
 /* món nên mua cho tướng không có hệ riêng (nhãn Hợp trong cửa hàng) */
-const LIKE={classic:['stud','drum','metro'],elara:['edge'],koda:['crack','flint','coil'],florian:['sun','seed'],borg:['spring','metro','potion'],harika:['hourglass','sun'],hakari:['sun','fang'],dracula:['fang','grease'],batter:['spring','sun'],kip:['crack','metro'],aria:['seed'],lyra:['spring'],tesla:['metro','hourglass'],loi:['stud','metro'],mira:['seed'],seren:['boots','metro'],rinne:['fang','sun'],aurelia:['stud'],death:['fang','metro'],victoria:['metro','stud'],gideon:['potion','metro'],percy:['stud','hourglass'],vector:['sun'],raven:['hourglass']};
+const LIKE={classic:['stud','drum','metro'],elara:['edge'],koda:['crack','flint','coil'],florian:['sun','seed'],borg:['spring','metro','potion'],harika:['hourglass','sun'],hakari:['sun','fang'],dracula:['fang','grease'],batter:['spring','sun'],kip:['crack','metro'],aria:['seed'],lyra:['spring'],tesla:['metro','hourglass'],loi:['stud','metro'],mira:['seed'],seren:['boots','metro'],rinne:['fang','sun'],aurelia:['stud'],death:['fang','metro'],victoria:['metro','stud'],gideon:['potion','metro'],percy:['stud','hourglass'],vector:['sun'],raven:['hourglass'],rannata:['metro','boots'],july:['metro','anchor'],kurena:['fang','sun'],mochi:['seed','hourglass']};
 G.ITEMS=ITEMS;G.IKEYS=Object.keys(ITEMS);G.SYS=SYS;G.MAX_ITEMS=3;G.LEG_ROUND=3;
 G.works=(h,k)=>{const s=ITEMS[k].sys;return!s||SYS[s].h.includes(h)};
 G.fits=(h,k)=>{const s=ITEMS[k].sys;return s?SYS[s].h.includes(h):!!(LIKE[h]&&LIKE[h].includes(k))};

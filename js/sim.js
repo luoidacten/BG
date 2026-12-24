@@ -21,7 +21,7 @@ constructor(seed,A,B){
  this.bear();
 }
 rnd(){this.s=(this.s+0x6D2B79F5)>>>0;let t=this.s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
-mk(d,team,i,n){
+mk(d,team,i,n,raw){
  const H=G.HEROES[d.h],P=H.P,it=d.items||[],I={},st={D:0,hp:0,spd:0,bnc:0,leech:0};for(const k of it){const X=G.ITEMS[k];if(G.works(d.h,k))I[k]=X.P;for(const q in X.st)st[q]+=X.st[q]}const D=st.D;
  const hp=H.hp+st.hp,a0=(this.rnd()-.5)*1.8+(team?PI:0),a=d.aim>=0?d.aim*PI/1800:a0;
  const spd=H.spd*(1+st.spd);
@@ -30,18 +30,21 @@ mk(d,team,i,n){
   x:team?W-START:START,y:W*(i+1)/(n+1),vx:dcos(a)*SPEED*spd,vy:dsin(a)*SPEED*spd,
   ang:this.rnd()*TAU,stun:0,stunCD:0,sil:0,root:0,slow:0,slowT:0,immune:0,vuln:0,guard:0,haste:d.aim>=0?1:0,hasteM:1.7,free:d.aim>=0?1.4:0,phase:0,launch:0,launchM:1,
   cling:0,egg:0,dead:false,wallCD:0,pair:{},sw:{},bleed:{},burn:{},seal:null,
-  c:{nh:0,touch:0,wall:0,foe:0,by:0,cl:0,dash:0,pick:0},T:0,A:0,B:0,C:0,last:0,lastBy:0,count:0,used:!!d.used,phx:!!d.phx,undy:0,sh2:false,spin:0,done:0,hype:0,gear:0,box:0,boxD:0,ride:0,ret:0,mad:0,regen:0,nf:0,btT:0,drT:0,drX:false,stud:0,cr:0,iceN:0,iceT:0,clT:0,rg:0,sd:0,sdN:0,shd:4,vo:3,hrt:false,eggI:null,slamI:null,brn:null,crk:0,hvT:0,hvU:0,hvN:0,zapT:0,frz:0,frzI:0,jam:0,notes:[],wq:[],wqT:0,hopT:1.5,songs:0,mag:0,load:0,lk:0,burst:0,tide:0,rootAt:0,slam:null,hot:null,charm:null,bk:false,nu:0,nuT:0,wd:1,arm:NONE,gat:0,axO:[0,0],axH:0,grow:0,beast:0,king:0,firm:0,stone:0,air:null,haul:null,judge:null,regenV:0,wardT:0,ax:1,ay:0,pounce:false,fix:false,fly:null,lat:null,fx:team?-1:1,fy:0,flyI:0,warn:null,slp:0,nohl:0,blind:0};if(RULE[d.h]&&RULE[d.h].init&&!H.unit)RULE[d.h].init(o,P,d.ev);return o
+  c:{nh:0,touch:0,wall:0,foe:0,by:0,cl:0,dash:0,pick:0},T:0,A:0,B:0,C:0,last:0,lastBy:0,count:0,used:!!d.used,phx:!!d.phx,undy:0,sh2:false,spin:0,done:0,hype:0,gear:0,box:0,boxD:0,ride:0,ret:0,mad:0,regen:0,nf:0,btT:0,drT:0,drX:false,stud:0,cr:0,iceN:0,iceT:0,clT:0,rg:0,sd:0,sdN:0,shd:4,vo:3,hrt:false,eggI:null,slamI:null,brn:null,crk:0,hvT:0,hvU:0,hvN:0,zapT:0,frz:0,frzI:0,jam:0,notes:[],wq:[],wqT:0,hopT:1.5,songs:0,mag:0,load:0,lk:0,burst:0,tide:0,rootAt:0,slam:null,hot:null,charm:null,bk:false,nu:0,nuT:0,wd:1,arm:NONE,gat:0,axO:[0,0],axH:0,grow:0,beast:0,king:0,firm:0,stone:0,air:null,haul:null,judge:null,regenV:0,wardT:0,ax:1,ay:0,pounce:false,fix:false,fly:null,lat:null,fx:team?-1:1,fy:0,flyI:0,warn:null,slp:0,nohl:0,blind:0};o.h0=d.h;o.max0=hp;if(!raw&&RULE[d.h]&&RULE[d.h].init&&!H.unit)RULE[d.h].init(o,P,d.ev);return o
 }
 e(k,o){o.k=k;this.ev.push(o)}
-act(b){return!b.zs&&!b.dead&&!b.fly&&b.egg<=0&&b.stun<=0&&b.sil<=0}
+act(b){return!b.zs&&!b.wit&&!b.dead&&!b.fly&&b.egg<=0&&b.stun<=0&&b.sil<=0}
 near(b,low){let r=null,m=1e9;const see=(b.own||b).I.lens;for(const e of this.balls)if(e.team!==b.team&&!e.dead&&e.egg<=0&&e.kind!=='turret'&&!e.nt&&!(see&&e.kind&&e.kind!=='okta')){const v=low?e.hp:len(e.x-b.x,e.y-b.y);if(v<m){m=v;r=e}}return r}
-heal(b,v){if(b.dead||b.egg>0||b.nohl>this.t)return;v=Math.min(v,b.max-b.hp);if(v>.05){b.hp+=v;this.e('heal',{b:b.id,v})}}
+/* w: phù thủy được phép hồi (nhánh ghi rõ) */
+heal(b,v,w){if(b.dead||b.egg>0||b.nohl>this.t||(b.H.from&&!w&&!G.WITCH.heal))return;v=Math.min(v,b.max-b.hp);if(v>.05){b.hp+=v;this.e('heal',{b:b.id,v})}}
 stun(e,t){if(e.dead||e.egg>0||e.stunCD>0||e.firm>0||e.immune>0||e.cling>0||e.box>0)return;e.stun=t;e.stunCD=t+1.2;e.dash=null;e.haul=null;e.charge=0;e.launch=0;this.e('stun',{b:e.id,t})}
 slow(e,s,t){if(e.immune>0||e.firm>0||(e.h==='boran'&&e.spin>0))return;if(s>=e.slow||e.slowT<=0)e.slow=s;e.slowT=Math.max(e.slowT,t)}
 push(e,nx,ny,f,by,st){if(e.fix||e.gh||e.zs||e.fly||e.lat||e.box>0||((e.h==='borg'||e.h==='ariston')&&e.guard>0)||e.king>0||e.air||(RULE[e.h]&&RULE[e.h].still&&RULE[e.h].still(this,e)))return;if(e.icy>this.t)f*=2;if(e.h==='valerius'&&e.ev[0]===0&&this.act(e))return;if(e.cling>0||e.egg>0||e.immune>0)return;if(e.I.anchor)f*=1-e.I.anchor.red;{const K=RULE[e.h];if(K&&K.psh&&!e.kind)f*=K.psh(this,e)}e.vx+=nx*f;e.vy+=ny*f;if(by&&by.I.spring)e.slamI={s:by,t:this.t+by.I.spring.t};if(by&&(by.h==='lyra'||by.h==='borg'))e.slam={s:by,t:this.t+(by.P.wallT||.6)+(e.stun>0?e.stun:0),st:st||0}}
 shielded(v,dx,dy){if(v.h!=='valerius'||v.stun>0||v.dead)return false;const d=dcos(v.ang)*dx+dsin(v.ang)*dy;return d>.55||(v.sh2&&d<-.55)}
 hurt(e,a,s,type,x,y){
  if(e.dead||this.over)return 0;
+ /* đốt rắn: chỉ một phần sát thương truyền về đầu, nhiều đốt trúng cùng lúc chỉ tính một */
+ if(e.kind==='seg'){const o=e.own;if(o.sg8>this.t||o===s)return 0;o.sg8=this.t+.2;return this.hurt(o,a*o.P.segTake,s,type==='hit'?'cut':type,x,y)}
  if(e.ride>0){const k=this.kid(e,'okta');if(k)return this.hurt(k,a,s,type,x,y)}
  if(e.egg>0||e.immune>0||(e.cling>0&&type!=='dot')){if(type!=='dot')this.e('miss',{b:e.id});return 0}
  if(e.frz>0&&type==='hit'){a*=1.5;this.thaw(e)}

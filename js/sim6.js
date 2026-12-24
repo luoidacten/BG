@@ -38,7 +38,7 @@ const gPow=(S,b)=>1+Math.max(0,b.spd/b.H.spd*(b.haste>0?b.hasteM:1)*S.itemSpd(b)
 const tipHit=(S,b,e,x,y,k)=>{const P=b.P;k=(k||1)*(b.ev[2]===2?P.breakX:1);S.e('tip',{b:b.id,x:e.x-x*e.r*.5,y:e.y-y*e.r*.5,c:'steel'});S.hurt(e,b.dmg*P.tip*k*gPow(S,b),b,'sword',e.x-x*e.r,e.y-y*e.r);if(e.dead)return;S.slow(e,P.tipSl,1);
  const heavy=b.ev[2]===1&&late(b,P.heavyT);if(heavy||b.tp6>=P.tipN){if(S.fly(e,x,y,b,P.flyPct)){b.tp6=0;S.say(b,'CHÉM VĂNG!');return}}else b.tp6++;S.push(e,x,y,70,b)};
 R.gideon={init(b){b.tp6=0;b.sw6=0;b.qk=0;b.pm6=0;b.ct6=0},
- arms(S,b,P,ev){return b.qk>0||b.gh?[]:[S.blade(b,0,b.ang,P.gsLen*(ev[0]===2?P.bigLen:1),13)]},
+ arms(S,b,P,ev){return b.qk>0||b.warn?[]:[S.blade(b,0,b.ang,P.gsLen*(ev[0]===2?P.bigLen:1),13)]},
  armHit(S,b,e,A,P,ev){b.ct6=S.t+.4;if(sweet(A,e,P.tipAt)){tipHit(S,b,e,A.c,A.s);return}hit(S,e,b.dmg*P.hilt*gPow(S,b),b,A);if(!e.dead)S.push(e,A.c,A.s,130,b)},
  /* Chém Gãy Thần Binh: hai vũ khí chạm nhau ở phần mũi đại kiếm */
  gat(S,b,e,A,B){const q=b.P.tipAt;if(b.ev[2]!==2||e.brk>S.t||A.i===9||B.i===9||!cross({x0:A.x0+(A.x1-A.x0)*q,y0:A.y0+(A.y1-A.y0)*q,x1:A.x1,y1:A.y1},B))return;e.brk=S.t+b.P.breakT;S.say(e,'GÃY VŨ KHÍ!');S.e('snapw',{b:e.id,x:(A.x1+B.x1)/2,y:(A.y1+B.y1)/2})},
@@ -47,9 +47,9 @@ R.gideon={init(b){b.tp6=0;b.sw6=0;b.qk=0;b.pm6=0;b.ct6=0},
  tick(S,b,P,ev){if(b.sw6>0)b.sw6-=DT;b.ang+=b.wd*TAU/P.gsTurn*DT*(b.sw6>0?P.sweepX:1);
   if(b.qk>0){b.hold=S.t+.03;b.qk-=DT;if(b.qk<=0){b.hold=0;S.e('quake6',{x:b.x,y:b.y,r:P.quakeR});S.area(b,b.x,b.y,P.quakeR,e=>{const[x,y]=dir(b,e);S.hurt(e,b.dmg*P.quakeX,b,'boom');if(!e.dead){S.stun(e,P.quakeStun);S.push(e,x,y,420,b)}});relaunch(S,b)}}
   const m=b.pom;if(m){const e=m.e;m.t-=DT;if(e.dead||e.immune>0||e.fly){b.pom=null}else{const o=b.r+P.gsLen*(ev[0]===2?P.bigLen:1)*GS*.9,k=Math.min(1,DT/Math.max(DT,m.t+DT));e.x+=(b.x+m.x*o-e.x)*k;e.y+=(b.y+m.y*o-e.y)*k;inside(S,e);if(m.t<=0){b.pom=null;S.e('cleave',{x:b.x,y:b.y,x2:e.x,y2:e.y});tipHit(S,b,e,m.x,m.y,P.pommelX)}}}
-  if(ev[2]===0&&b.C>=P.skyT*b.cd&&!b.gh&&!(b.qk>0)&&!b.lat){const e=S.near(b);if(e){b.C=0;b.gh=b.sky=true;b.pom=null;b.immune=P.skyHide+.1;S.say(b,'KHAI THIÊN LẬP ĐỊA!');S.e('dash',{b:b.id,big:true});
-   S.fall(b,e,{t:P.skyHide,T:P.skyHide,lk:P.skyLock,r:P.skyR,k:'sword6',fn:(S,m)=>{b.gh=b.sky=false;b.immune=.2;if(b.dead)return;b.x=m.x;b.y=m.y;inside(S,b);S.e('skycut',{x:m.x,y:m.y,r:m.r});S.area(b,m.x,m.y,m.r-10,q=>{b.pair[q.id]=q.pair[b.id]=S.t+.3;const mid=len(q.x-m.x,q.y-m.y)<P.skyIn+q.r*.5;S.hurt(q,b.dmg*(mid?P.skyX:P.skyEdge),b,'big');if(mid&&!q.dead){const[x,y]=dir(b,q);S.fly(q,x,y,b,P.flyPct)}});relaunch(S,b)}})}}},
- mv(S,b){if(b.sky){b.immune=Math.max(b.immune,.1);return true}return false},
+  /* Nhất Kiếm Đoạn Sân: dựng kiếm, vùng nửa vòng bám theo địch tới 0.3s cuối rồi chém */
+  if(ev[2]===0&&b.C>=P.cutT*b.cd&&!(b.qk>0)&&!b.lat&&!b.warn){const e=S.near(b);if(e){const[x,y]=dir(b,e);b.C=0;b.pom=null;b.warn={t:P.cutWarn,T:P.cutWarn,R:P.cutR,deg:180,fx:x,fy:y,e};S.say(b,'NHẤT KIẾM ĐOẠN SÂN!');S.e('charge',{b:b.id})}}
+  const w=b.warn;if(w){b.hold=S.t+.03;w.t-=DT;if(w.t>.3&&!w.e.dead){const[x,y]=dir(b,w.e);w.fx=x;w.fy=y}if(w.t<=0){b.warn=null;b.hold=0;S.e('halfcut',{b:b.id,x:b.x,y:b.y,fx:w.fx,fy:w.fy,r:P.cutR});S.foes(b,q=>{if(!S.cone(b,q,P.cutR,180,w.fx,w.fy))return;const far=len(q.x-b.x,q.y-b.y)>P.cutR*P.cutTip;S.hurt(q,b.dmg*(far?P.cutX:P.cutIn)*gPow(S,b),b,'big');if(far&&!q.dead){const[x,y]=dir(b,q);S.fly(q,x,y,b,P.flyPct)}});relaunch(S,b)}}},
  wall(S,b,P,ev){if(ev[0]!==1)return;const l=len(b.vx,b.vy),x=b.vx/l,y=b.vy/l,X=b.x+x*(b.r+P.cleaveLen),Y=b.y+y*(b.r+P.cleaveLen);S.e('cleave',{x:b.x,y:b.y,x2:X,y2:Y,big:1});S.foes(b,e=>{if(len(e.x-X,e.y-Y)<e.r+48){S.hurt(e,b.dmg*P.cleaveX,b,'big');if(!e.dead&&!e.fix&&e.immune<=0&&!(e.firm>0))e.root=Math.max(e.root,P.cleaveRoot)}else if(segD(e.x,e.y,b.x,b.y,X,Y)<e.r+16)S.hurt(e,b.dmg*P.cleaveLine,b,'sword')})},
  foe(S,b,e,P,ev){b.ct6=S.t+.4;if(ev[0]===0)b.sw6=P.sweepT;if(ev[1]===1&&!e.dead&&!e.fix&&!b.pom&&++b.pm6>=S.bn(b,P.pommelN)){b.pm6=0;const[x,y]=dir(b,e);b.pom={e,x,y,t:.14}}},
  by(S,b,e,P,ev){if(ev[1]===0&&!(b.qk>0)&&b.c.by%S.bn(b,P.quakeN)===0){b.qk=P.quakeT;S.say(b,'ĐỊA CHẤN!');S.e('charge',{b:b.id})}}};
@@ -63,25 +63,26 @@ R.percy={init(b){b.stk=0;b.stT=0;b.sT=.5;b.fort=0;b.w6=0;b.kc6=0;b.r6=0},
   if((b.sT-=DT)<=0){b.sT=P.shotT/(b.fort>0?P.fortRate:1);bolt6(S,b)}
   if(b.fort>0){b.launch=0;b.x=clamp(b.x,S.lo+b.r+2,S.hi-b.r-2);b.y=clamp(b.y,S.lo+b.r+2,S.hi-b.r-2);b.fort-=DT;if(b.fort<=0){b.fort=0;relaunch(S,b)}}
   if(b.rl6){const q=b.rl6;q.t-=DT;b.x+=q.x*DT;b.y+=q.y*DT;inside(S,b);if(q.t<=0)b.rl6=null}
-  if(b.hk6){const h=b.hk6,e=h.e;h.t-=DT;if(e.dead||e.egg>0)b.hk6=null;else if(h.t<=0||len(e.x-b.x,e.y-b.y)<b.r+e.r+14&&h.t<.2){b.hk6=null;if(len(e.x-b.x,e.y-b.y)<b.r+e.r+110){S.say(b,'ĐẠP!');S.hurt(e,b.dmg*.5,b,'hit');if(!e.dead)kick6(S,b,e,P.hookKick,P.hookStun)}}}
+  if(b.hk6){const h=b.hk6,e=h.e;h.t-=DT;if(e.dead||e.egg>0)b.hk6=null;else if(h.t<=0){b.hk6=null;S.say(b,'ĐẠP!');kick6(S,b,e,P.netKick,0)}}
   if(ev[2]===0&&b.C>=P.rainT*b.cd){b.C=0;b.rn6=P.rainDur;b.rnT=0;S.say(b,'MƯA NỎ!')}
   if(b.rn6>0){b.rn6-=DT;if((b.rnT-=DT)<=0){b.rnT=P.rainTick;const e=S.near(b);if(e)S.met.push({x:clamp(e.x+(S.rnd()-.5)*170,S.lo+10,S.hi-10),y:clamp(e.y+(S.rnd()-.5)*170,S.lo+10,S.hi-10),src:b,on:e,t:.32,T:.32,lk:.32,r:44,k:'nrain',fn:(S,m)=>{S.e('nail',{x:m.x,y:m.y});S.area(b,m.x,m.y,m.r-14,q=>S.hurt(q,b.dmg*P.rainX,b,'proj'))}})}}
   if(ev[2]===2&&b.C>=P.trapT*b.cd){const e=S.near(b);if(e){b.C=0;const L=mine(S,b,'trap');if(L.length>=2)gone(S,L[0]);S.spawn(b,'trap',e.x+e.vx*.55,e.y+e.vy*.55,{fix:true,nt:true,soft:true,hp:10,life:P.trapLife});S.say(b,'ĐẶT BẪY!')}}},
  wall(S,b,P,ev){if(b.fort>0)return;if(++b.w6>=S.bn(b,P.fortN)){b.w6=0;b.r6=0;b.fort=ev[1]===2?P.fortT2:P.fortT;b.sT=0;b.vx*=.02;b.vy*=.02;S.say(b,'TRẬN ĐỊA!');S.e('fort',{b:b.id})}},
  foe(S,b,e,P,ev){if(ev[0]===2&&!e.dead&&!e.fix&&b.kc6<=S.t){b.kc6=S.t+P.kickCd;kick6(S,b,e,P.kick,0)}},
- by(S,b,e,P,ev){if(ev[1]===0&&!e.fix&&b.c.by%S.bn(b,P.hookN)===0){pull(S,e,b,500);b.hk6={e,t:.3};S.e('hooked',{b:b.id,x:b.x,y:b.y,x2:e.x,y2:e.y})}
+ by(S,b,e,P,ev){if(ev[1]===0&&!e.fix&&b.c.by%S.bn(b,P.hookN)===0){if(!e.dead&&e.immune<=0&&!(e.firm>0)&&!(e.egg>0)){e.root=Math.max(e.root,P.netRoot);e.net8=S.t+P.netRoot;b.hk6={e,t:P.netRoot};S.say(e,'DÍNH LƯỚI!');S.e('hooked',{b:b.id,x:b.x,y:b.y,x2:e.x,y2:e.y})}}
   if(ev[1]===1&&b.fort>0&&++b.r6>=P.rollN){b.r6=0;const[x,y]=dir(e,b);b.rl6={x:x*P.rollD/.18,y:y*P.rollD/.18,t:.18};b.immune=Math.max(b.immune,.2);S.e('dash',{b:b.id})}}};
 R.trap={tick(S,u){const b=u.own;if(u.T<.3)return;S.foes(b,e=>{if(u.dead||e.fix||e.gh||e.air||e.fly||e.immune>0||len(e.x-u.x,e.y-u.y)>e.r+u.r*.6)return;if(!(e.firm>0)){e.root=Math.max(e.root,b.P.trapRoot);S.say(e,'DÍNH BẪY!')}S.hurt(e,b.dmg*.6,b,'cut');S.e('trapx',{b:e.id,x:u.x,y:u.y});gone(S,u)})}};
 /* ================= RAVEN ================= */
 const snipe=(S,b)=>{const e=S.near(b);if(!e)return;const P=b.P,ev=b.ev,[x,y]=dir(b,e);let k=P.snipeX;const far=len(e.x-b.x,e.y-b.y)>P.farD,mk=e.mk6>S.t;if(far)k*=1+P.farX;if(mk){k*=P.markX;e.mk6=0}if(b.nt6>0)k*=1+P.nightX;if(b.D)k*=1+b.D*(P.snipeD-1)/b.dmg;if(b.smk>S.t&&ev[1]===0)k*=P.smokeX;if(ev[0]===1)k*=P.pierceX;
  if(ev[0]===2&&S.t-Math.max(b.lastBy,b.am6)>P.aimT*b.cd){k*=P.aimX;b.am6=S.t;S.e('focus',{b:b.id})}
  b.ax=x;b.ay=y;b.pk6=S.t+P.nightPeek;S.e('snipe',{b:b.id,x:b.x+x*(b.r+30),y:b.y+y*(b.r+30)});
- S.shoot(b,{type:'snipe',x:b.x+x*(b.r+14),y:b.y+y*(b.r+14),vx:x*1900,vy:y*1900,r:10,d:k,thr:mk,pierce:ev[0]===1,far6:far||mk,push:160,on:(S,p,q)=>{if(q&&!b.dead&&ev[2]===2&&late(b,P.patientT))S.heal(b,P.patientHeal);return false}})};
+ S.shoot(b,{type:'snipe',x:b.x+x*(b.r+14),y:b.y+y*(b.r+14),vx:x*1900,vy:y*1900,r:10,d:k,thr:mk,pierce:ev[0]===1,far6:far||mk,push:160,on:(S,p,q)=>{if(q&&!b.dead&&ev[2]===2)b.pl8.push({x:p.x,y:p.y,t:P.plumeT});return false}})};
 const crow=(S,b)=>{S.spawn(b,'oca',b.x,b.y-60,{nt:true,hp:b.P.ocaHp,a6:S.rnd()*TAU,mT:0,pT:0})};
-R.raven={init(b,P){b.sn=1.2;b.rfT=P.rifleT;b.rf6=0;b.oc6=[];b.am6=0;b.nt6=0;b.pk6=0},block:(S,b)=>b.smk>S.t,
+R.raven={init(b,P){b.sn=1.2;b.rfT=P.rifleT;b.rf6=0;b.oc6=[];b.am6=0;b.nt6=0;b.pk6=0;b.pl8=[]},block:(S,b)=>b.smk>S.t,
  tick(S,b,P,ev){if(!b.oc0){b.oc0=true;for(let i=0;i<(ev[2]===1?P.ocaN2:1);i++)crow(S,b)}
   for(let i=0;i<b.oc6.length;i++)b.oc6[i]-=DT;if(b.oc6.length&&b.oc6[0]<=0){b.oc6.shift();crow(S,b)}
   if((b.sn-=DT)<=0){b.sn=P.snipeT;snipe(S,b)}
+  for(const q of b.pl8){const l=len(b.x-q.x,b.y-q.y);q.t-=DT;q.x+=(b.x-q.x)/l*170*DT;q.y+=(b.y-q.y)/l*170*DT;if(l<b.r+18){q.t=0;S.heal(b,P.plumeHeal);b.haste=P.plumeDur;b.hasteM=1+P.plumeSpd;S.e('pick',{b:b.id,x:q.x,y:q.y})}}if(b.pl8.some(q=>q.t<=0))b.pl8=b.pl8.filter(q=>q.t>0);
   if(ev[0]===0){if((b.rfT-=DT)<=0){const e=S.near(b);if(e&&len(e.x-b.x,e.y-b.y)<P.rifleR+e.r){b.rfT=P.rifleT;b.rf6=P.rifleN;b.rfG=0}}
    if(b.rf6>0&&(b.rfG-=DT)<=0){b.rfG=.08;b.rf6--;const e=S.near(b);if(e)S.at(b,e,{type:'rifle',r:7,d:P.rifleX},1150)}}
   if(ev[2]===0&&b.C>=P.nightT*b.cd){b.C=0;b.nt6=P.nightDur;S.say(b,'MÀN ĐÊM!');S.e('night',{b:b.id})}

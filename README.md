@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 37 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+Có 41 tướng và 6 phù thủy. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
 
 | Nhóm | Tướng |
 |---|---|
@@ -16,8 +16,9 @@ Có 37 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc th
 | Combo | Ryoma, Mirage, Thanh Phong |
 | Săn mồi | Harika, Hakari, Dracula, Batter |
 | Sấm sét | Tesla, Lôi Minh |
-| Phép thuật | Mira, Seren, Rinne, Aurelia |
+| Phép thuật | Mira, Seren, Rinne, Aurelia, Kurena, Mochi |
 | Kẻ đặt cược | Death, Victoria, Gideon, Percy, Dr. Vector, Raven |
+| Thiết lập & Gọi | Rannata, July |
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -68,12 +69,14 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 ## Cấu trúc
 | File | Việc |
 |---|---|
-| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js`, `js/heroes6.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
+| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js`, `js/heroes6.js`, `js/heroes8.js`, `js/heroesw.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
 | `js/sim.js` | Lõi trận đấu, tất định theo seed |
 | `js/sim3.js` | Luật 10 tướng mới (bảng `RULE`) và hệ dùng chung: hướng mặt, vùng cảnh báo, Đánh Văng, Bám, Ngủ |
 | `js/sim5.js` | Luật 6 tướng đợt 5 và hệ mới: vật thể cắm, hóa sét, Ngọc Linh Hồn và Phù Thủy, Ngưng Thời, Tua lại, tường kiếm |
 | `js/sim6.js` | Luật 6 tướng đợt 6 và hệ mới: điểm ngọt cán/mũi của vũ khí quay, tia tức thời, gãy vũ khí |
-| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
+| `js/sim8.js` | Luật 4 tướng đợt 8 và hệ mới: hóa bóng khác (`morph`), Gọi (đường cảnh báo rồi đàn chạy), dải sàn, vật cản tròn, ray và tàu |
+| `js/simw.js` | Luật 6 phù thủy |
+| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/render8.js`, `js/renderw.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js`, `js/art8.js`, `js/artw.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `js/peer.js` | Đấu trực tiếp hai máy, luật ghép trận dịch từ `server.py` |
@@ -134,6 +137,7 @@ Luật giữ theo thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroe
 ## Đợt 5: Sấm Sét và Thiếu Nữ Phép Thuật
 Luật theo TUONG_DOT5.md, số đã chỉnh qua mô phỏng (xem `js/heroes5.js`). Khác đáng kể với bản thiết kế:
 - **Ô Uế:** mỗi 1% máu mất tăng 1.7 (thay vì 1); Hạt Thanh Tẩy mọc mỗi 10s, tự tan sau 6s, xóa 20. Để nguyên số gốc thì gần như không trận nào hóa phù thủy.
+- **Phù thủy** là bóng riêng từ đợt 8, xem phần dưới.
 - **Mira:** các tia nhỏ xòe ra rồi chụm ngược lại, vì đấu 1v1 không có địch thứ hai để trúng.
 - **Rinne:** nghỉ ít nhất 1s giữa hai lượt chém từ tường sân. Vô Ảnh Bộ giảm nhẹ Dame, Không Hối Tiếc thêm Dame.
 - **Aurelia:** Loạt Đạn cần 4 súng, Hỏa Mai Tự Ngắm bắn đón đầu.
@@ -153,4 +157,11 @@ Luật theo TUONG_DOT6.md, độ dài đổi sang sân 1000, số đã chỉnh q
 - **Dr. Vector:** Laser Gấp Khúc bật ngược về phía địch; Ổ Mở Rộng 20 phát.
 - **Raven:** Dame cộng thêm của trang bị tính ×3 cho phát tỉa; trong Bom Khói tỉa mạnh hơn.
 
-Cân bằng 1v1: 37 tướng nằm trong khoảng 42–58% (4.500 trận, không trang bị).
+## Đợt 8 và phù thủy
+Luật theo TUONG_DOT8.md và PHU_THUY.md. Khi Ô Uế đầy, thiếu nữ biến hẳn thành một bóng khác tới hết hiệp, giữ phần trăm máu, trang bị và ô tiến hóa. Thắng hiệp thì trở lại thiếu nữ, máu quy đổi theo phần trăm. Mỗi ô tiến hóa có hai mặt, xem ở màn chọn hoặc sổ tay. Khác đáng kể với bản thiết kế:
+- Chiêu hàng C của phù thủy ra lần đầu sau 1.5–4.5s kể từ lúc hóa, vì phù thủy thường chỉ sống 4–14s.
+- **July:** Đường Hội Tụ bám theo địch tới 0.4s cuối. **Rannata:** Tuyến Ngắn cho tàu chạy 5 lượt.
+- **Kurena:** Một Mình Chiến Đấu có thêm Dame. **Thiên Đường Đen:** Sa Ngã có thêm sát thương.
+- Đổi ô cũ: Gideon C1 **Nhất Kiếm Đoạn Sân**, Raven C3 **Lông Quạ**, Percy B1 **Lưới Bẫy**.
+
+Cân bằng 1v1: 41 tướng nằm trong khoảng 40–58% (12.600 trận, không trang bị).

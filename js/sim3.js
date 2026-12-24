@@ -52,7 +52,7 @@ R.kip={init(b,P){b.pt=kipMax(b);b.ptF=0;b.slide=0;b.realm=0;b.backT=0},
   if(b.hole>0)S.cutShots(b,p=>len(p.x-b.x,p.y-b.y)<P.holeR);
   if(b.kt&&(b.kt.t-=DT)<=0){const e=b.kt.e;b.kt=null;if(!e.dead&&e.egg<=0){kipBack(S,b,e);b.slide=0;S.say(b,'SAU LƯNG!');S.hurt(e,b.dmg*P.knifeX,b,'lunge');b.c.tp++;b.haste=P.slideT;b.hasteM=1+P.slideSpd;if(ev[2]===2)b.immune=Math.max(b.immune,P.safe)}}
   if(b.realm>0){b.realm-=DT;b.rf+=DT;if(b.rf>=P.realmEvery){b.rf=0;const e=S.near(b);if(e){kipTp(S,b,b.x,b.y);kipBack(S,b,e)}}}
-  else if(ev[2]===0&&b.C>=P.realmT*b.cd){b.C=0;b.realm=P.realmDur;b.rf=P.realmEvery;S.say(b,'LÃNH ĐỊA!');S.e('song',{b:b.id,n:1})}},
+  else if(ev[2]===0&&b.C>=P.realmT*b.cd){b.C=0;b.realm=P.realmDur;b.rf=P.realmEvery;S.say(b,'LÃNH ĐỊA!');S.e('song',{b:b.id,n:[1]})}},
  wall(S,b,P,ev,nx,ny){const e=S.near(b);if(!e)return;const l=len(e.x-b.x,e.y-b.y);
   if(ev[0]===1){if(kipPay(b))S.at(b,e,{type:'kknife',r:11,d:.7,on:(S,p,q)=>{if(q&&!q.dead&&!b.dead)b.kt={e:q,t:P.knifeT};return false}},950);return}
   if(l<b.r+e.r+30||!kipPay(b))return;const[x,y]=dir(b,e),d=Math.min(l-b.r-e.r-12,ev[0]===0?P.riftD:P.blink);if(ev[0]===0)b.rift={x:b.x,y:b.y,t:P.riftT};kipTp(S,b,b.x+x*d,b.y+y*d);const v=SPEED*b.spd;b.vx=x*v;b.vy=y*v},
