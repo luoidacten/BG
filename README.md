@@ -77,6 +77,7 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 | `js/sim6.js` | Luật 6 tướng đợt 6 và hệ mới: điểm ngọt cán/mũi của vũ khí quay, tia tức thời, gãy vũ khí |
 | `js/sim8.js` | Luật 4 tướng đợt 8 và hệ mới: hóa bóng khác (`morph`), Gọi (đường cảnh báo rồi đàn chạy), dải sàn, vật cản tròn, ray và tàu |
 | `js/simw.js` | Luật 6 phù thủy |
+| `tools/stamp.py` | Gắn mã phiên bản vào js/css trong `index.html`. Chạy trước mỗi lần commit có sửa js hoặc css, nếu không trình duyệt dễ trộn file cũ với file mới |
 | `js/sim9.js` | Luật 7 tướng đợt 9 và hệ mới: vật triệu hồi đổi phe (`steal9`), đoán trước đường bay (`ahead9`), cải trang (`mask9`) |
 | `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/render8.js`, `js/render9.js`, `js/renderw.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js`, `js/art8.js`, `js/art9.js`, `js/artw.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |

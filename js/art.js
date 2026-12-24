@@ -145,10 +145,11 @@ function back(c,h,t){ // phần nhô ra ngoài bóng
 }
 G.flower=function(c,x,y,r,col,mid){c.save();c.translate(x,y);for(let i=0;i<5;i++){c.rotate(T/5);c.beginPath();c.ellipse(0,-r*.62,r*.42,r*.52,0,0,T);c.fillStyle=col;c.fill();c.lineWidth=r*.12;c.strokeStyle=INK;c.stroke()}circ(c,0,0,r*.36);c.fillStyle=mid;c.fill();c.stroke();c.restore()};
 /* o: t, lx, ly (hướng nhìn), blink, hurt, dizzy, flash(0..1) */
+const bad={};
 G.drawHero=function(c,h,x,y,r,o){o=o||{};const H=G.HEROES[h];c.save();c.translate(x,y);c.scale(r,r);
- back(c,h,o.t||0);
+ c.save();try{back(c,h,o.t||0)}catch(e){}c.restore();
  const g=c.createRadialGradient(-.35,-.45,.1,0,0,1.05);g.addColorStop(0,'#fff');g.addColorStop(.28,H.c1);g.addColorStop(1,H.c2);circ(c,0,0,.97);fs(c,g,.075);
- D[h](c,o);
+ c.save();try{D[h](c,o)}catch(e){if(!bad[h]){bad[h]=1;console.error('Vẽ hỏng: '+h,e)}}c.restore();
  c.beginPath();c.ellipse(-.42,-.62,.24,.11,-.6,0,T);c.fillStyle='rgba(255,255,255,.55)';c.fill();
  if(o.flash>0){c.globalAlpha=Math.min(1,o.flash);circ(c,0,0,1);c.fillStyle='#fff';c.fill()}
  c.restore()};
