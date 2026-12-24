@@ -1,7 +1,7 @@
 /* Luồng game: HUB → gacha 3 bóng (giữ cả trận) → đội 3 bóng đánh lần lượt 1v1. Mỗi hiệp: mua trang bị → chọn bóng + tiến hóa (nếu bóng cũ vỡ) → kéo chọn hướng phóng → đánh */
 (function(G){'use strict';
 const $=s=>document.querySelector(s),app=$('#app'),Z=(k,p)=>G.Snd.sfx(k,p),ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
-const NEED=3,START=6,GAIN=5,HK=G.HKEYS,H=G.HEROES,IT=G.ITEMS,TG={'Công':'tc','Thủ':'tt','Nảy':'tn'};
+const NEED=3,START=6,GAIN=5,HK=G.HKEYS,H=G.HEROES,IT=G.ITEMS,TG={'Cơ bản':'t0','Hàng A':'ta','Hàng B':'tb','Hàng C':'tc','Hệ riêng':'th','Khắc chế':'tk','Huyền thoại':'tl'};
 let P={name:'Người chơi '+(100+ri(900)),cup:0,win:0,play:0,music:.6,sound:.8,shake:1,speed:1};
 try{const s=JSON.parse(localStorage.getItem('bg_save')||'{}');for(const k in P)if(typeof s[k]===typeof P[k])P[k]=s[k]}catch(e){}
 const save=()=>{try{localStorage.setItem('bg_save',JSON.stringify(P))}catch(e){}};
@@ -24,7 +24,7 @@ function hub(){
   el('div',{class:'row'},el('button',{class:'pill',on:()=>{Z('click');settings()},title:'Đổi tên'},P.name),el('span',{class:'pill'},'Cúp ',el('b',{},String(P.cup))),el('span',{class:'pill dim'},`Thắng ${P.win}/${P.play}`),el('span',{class:'sp'}),btn('Cài đặt',settings)),
   el('div',{class:'hero'},el('div',{},el('h1',{class:'logo'},'BÓNG ',el('span',{},'ĐẤU')),
    el('p',{},'Quay gacha ra đội 3 bóng, sắm trang bị, chọn hướng rồi phóng. Bóng vỡ thì bóng kế vào, hạ hết 3 bóng địch là thắng.'),
-   el('div',{class:'modes'},btn('Đấu online',()=>online('queue'),'go'),btn('Đấu với máy',()=>begin('bot',0,pick(['Máy Bự','Lăn Lóc','Cục Tức','Bi Sắt'])),'me'),btn('Phòng bạn bè',friends),btn('Sổ tay tướng',codex))),box),
+   el('div',{class:'modes'},btn('Đấu online',()=>online('queue'),'go'),btn('Đấu với máy',()=>begin('bot',0,pick(['Máy Bự','Lăn Lóc','Cục Tức','Bi Sắt'])),'me'),btn('Phòng bạn bè',friends),btn('Sổ tay tướng',codex),btn('Sổ tay trang bị',()=>gearBook()))),box),
   el('div',{class:'dim'},'Nhạc CC0: XCVG, wipics, Joth (OpenGameArt)'));
  pit(cv,h=>peek(box,h));
 }
@@ -56,6 +56,13 @@ function codex(h){h=typeof h==='string'?h:HK[0];if(!inG(cg,h))cg='Tất cả';co
   el('div',{class:'pas'},G.heroCanvas(h,120),el('div',{},el('h2',{},x.name),el('div',{class:'dim'},x.title+' · '+x.role),statLine(h),el('p',{style:'margin-top:6px'},el('b',{},ps[0]+': '),ps[1]),btn('Xem đánh thử',()=>demo(h),'me'))),
   ['A · mỗi lần chạm','B · đếm chạm','C · theo thời gian'].map((t,i)=>el('div',{},el('div',{class:'sec'},t),el('div',{class:'opts'},ev[i].map((e,k)=>el('div',{class:'opt'},...opt(h,e,k)))))));
  const on=$('#modal .chip[aria-pressed=true]'),bx=on&&on.parentNode;if(bx){bx.scrollLeft=on.offsetLeft-bx.offsetLeft-60;bx.scrollTop=on.offsetTop-bx.offsetTop-60}}
+
+let gb='Tất cả';
+function gearBook(){const T0=['Tất cả',...Object.keys(TG)],ks=G.IKEYS.filter(k=>gb==='Tất cả'||IT[k].tag===gb);
+ modal(false,null,el('div',{class:'row'},el('h2',{},'Sổ tay trang bị'),el('span',{class:'sp'}),btn('Đóng',()=>close())),
+  el('div',{class:'grp'},T0.map(t=>el('button',{class:'gb','aria-pressed':String(t===gb),on:()=>{Z('click');gb=t;gearBook()}},t))),
+  el('div',{class:'dim'},`${G.IKEYS.length} món, mỗi bóng đeo 3. Mỗi món có chỉ số và một nội tại. Huyền thoại chỉ hiện từ hiệp ${G.LEG_ROUND}.`),
+  el('div',{class:'book'},ks.map(k=>el('div',{class:'chip gear '+(IT[k].leg?'leg':'')},el('span',{class:'gi'},G.itemCanvas(k,44)),el('span',{},IT[k].name,el('i',{class:'tg '+TG[IT[k].tag]},IT[k].tag),el('i',{class:'tg gold'},IT[k].cost+' vàng'),itx(k),IT[k].sys&&el('small',{class:'sys'},'Dùng cho: '+G.SYS[IT[k].sys].h.map(h=>H[h].name).join(', ')))))))}
 
 /* ================= ONLINE ================= */
 async function online(kind,code){
@@ -90,7 +97,15 @@ function nextRound(){
  M.foeReady=false;M.srv=null;M.sent=false;M.shop=roll(M);
  clearInterval(tick);if(M.mode==='net')tick=setInterval(()=>{if(!M){clearInterval(tick);return}const s=Math.max(0,Math.ceil((M.end-performance.now())/1000));document.querySelectorAll('.clock').forEach(e=>{e.textContent=s+'s';e.classList.toggle('hot',s<=10)});if(s<=0&&!M.sent&&['shop','gacha','evo','aim'].includes(M.phase)){const b=M.squad[M.pick];b.ev=b.ev.map(v=>v<0?ri(3):v);ready()}},250);
  if(M.seenGacha)shop();else gacha()}
-function roll(E){const is=G.IKEYS.filter(i=>!E.bag.includes(i)),o=[];while(o.length<4&&is.length)o.push({id:is.splice(ri(is.length),1)[0]});return o}
+const SHOP=5;
+/* tướng còn sống trong đội hợp với món k */
+const fitOf=k=>M.squad.map(b=>b.h).filter(h=>!gone(h)&&G.fits(h,k));
+/* 5 món mỗi lượt, ít nhất 1 món hợp đội; từ hiệp 3 có 10% hiện 1 món huyền thoại */
+function roll(E){const is=G.IKEYS.filter(i=>!E.bag.includes(i)&&!IT[i].leg&&M.squad.some(b=>!gone(b.h)&&G.works(b.h,i))),o=[],take=l=>{const k=pick(l);is.splice(is.indexOf(k),1);o.push({id:k})},f=is.filter(k=>fitOf(k).length);
+ if(f.length)take(f);while(o.length<SHOP&&is.length)take(is);const L=G.IKEYS.filter(i=>IT[i].leg&&!E.bag.includes(i));if(M.round>=G.LEG_ROUND&&L.length&&Math.random()<.1)o[o.length-1]={id:pick(L)};return o.sort(()=>Math.random()-.5)}
+/* chữ của một món: chỉ số trắng, tên nội tại vàng; nội tại không chạy với bóng h thì mờ đi */
+const itx=(k,h)=>{const x=IT[k],no=h&&!G.works(h,k);return[el('b',{class:'st'},x.stat),el('small',{class:no?'no':''},no?`Nội tại không có tác dụng với ${H[h].name} (cần ${G.SYS[x.sys].name}).`:[el('b',{},x.pn+': '),x.d])]};
+const canWear=k=>M.worn.length<G.MAX_ITEMS&&!(IT[k].leg&&M.worn.some(w=>IT[w].leg)),half=k=>Math.floor(IT[k].cost/2);
 /* bóng đang trụ trên sân (nếu có) và bóng đã vỡ */
 const mine=()=>M.live[M.side],foeB=()=>M.live[1-M.side],gone=h=>M.dead[M.side].includes(h);
 /* đội hình: bóng vỡ bị mờ, bóng địch chưa lộ là dấu hỏi */
@@ -109,15 +124,16 @@ function gacha(){
 function shop(){
  M.phase='shop';G.Snd.play('shop');
  show('shop',top('Cửa hàng trang bị'),
-  el('div',{class:'offers'},M.shop.map(o=>{const x=o.id&&IT[o.id];if(!x)return el('div',{class:'card offer sold'},el('div',{class:'ico'},'✓'),el('h3',{},'Đã mua'));
-   return el('button',{class:'card offer '+(x.cost>M.gold?'poor':''),on:()=>buy(o)},el('div',{class:'ico'},G.itemCanvas(o.id,innerWidth<720?48:92)),el('div',{class:'tx'},el('i',{class:'tg '+TG[x.tag]},x.tag),el('h3',{},x.name),el('small',{},x.d)),el('span',{class:'price'},x.cost+' vàng'))}),!M.shop.length&&el('p',{class:'dim'},'Bạn đã mua hết trang bị.')),
+  el('div',{class:'offers'},M.shop.map(o=>{const x=o.id&&IT[o.id];if(!x)return el('div',{class:'card offer sold'},el('div',{class:'ico'},'✓'),el('div',{class:'tx'},el('h3',{},'Đã mua')));const f=fitOf(o.id);
+   return el('button',{class:'card offer '+(x.cost>M.gold?'poor ':'')+(x.leg?'leg':''),on:()=>buy(o)},el('div',{class:'ico'},G.itemCanvas(o.id,innerWidth<720?48:84)),el('div',{class:'tx'},el('i',{class:'tg '+TG[x.tag]},x.tag),f.length>0&&el('i',{class:'tg fit'},'Hợp ',f.map(h=>H[h].name).join(', ')),el('h3',{},x.name),itx(o.id)),el('span',{class:'price'},x.cost+' vàng'))}),!M.shop.length&&el('p',{class:'dim'},'Bạn đã mua hết trang bị.')),
   el('div',{class:'row'},btn('Đổi hàng · 1 vàng',()=>{if(M.gold<1){Z('no');return toast('Không đủ vàng')}M.gold--;M.shop=roll(M);Z('crank');shop()}),el('span',{class:'dim'},'Vàng dư giữ sang hiệp sau.')),
-  wear(()=>shop()),
+  wear(()=>shop(),mine()&&mine().h),
   el('span',{class:'sp'}),el('div',{class:'row foot'},el('span',{class:'sp'}),btn(mine()?'Chọn hướng phóng →':'Chọn bóng vào sân →',()=>mine()?aim():evo(M.pick),'go')))}
-/* túi trang bị: chạm để đeo / tháo, tối đa 3 món */
-function wear(redraw){return el('div',{class:'card'},el('div',{class:'sec'},`Trang bị đang đeo ${M.worn.length}/${G.MAX_ITEMS} · chạm để đeo hoặc tháo`),
- M.bag.length?el('div',{class:'pool'},M.bag.map(k=>el('button',{class:'chip gear','aria-pressed':String(M.worn.includes(k)),title:IT[k].d,on:()=>{if(M.worn.includes(k))M.worn=M.worn.filter(x=>x!==k);else if(M.worn.length>=G.MAX_ITEMS){Z('no');return toast('Đeo tối đa 3 món. Tháo bớt một món trước.')}else M.worn.push(k);Z('pickEvo');redraw()}},el('span',{class:'gi'},G.itemCanvas(k,34)),el('span',{},IT[k].name,el('small',{},IT[k].d))))):el('p',{class:'dim'},'Chưa có trang bị nào.'))}
-function buy(o){const x=IT[o.id];if(x.cost>M.gold){Z('no');return toast('Không đủ vàng')}M.gold-=x.cost;M.bag.push(o.id);if(M.worn.length<G.MAX_ITEMS)M.worn.push(o.id);Z('buy');toast(`Đã mua ${x.name}`);o.id=null;shop()}
+/* túi trang bị: chạm để đeo / tháo, tối đa 3 món; bán lại được nửa giá */
+function wear(redraw,h){return el('div',{class:'card'},el('div',{class:'sec'},`Trang bị đang đeo ${M.worn.length}/${G.MAX_ITEMS} · chạm để đeo hoặc tháo`),
+ M.bag.length?el('div',{class:'pool bag'},M.bag.map(k=>el('div',{class:'chip gear '+(IT[k].leg?'leg ':'')+(M.worn.includes(k)?'on':'')},el('button',{class:'gb0','aria-pressed':String(M.worn.includes(k)),on:()=>{if(M.worn.includes(k))M.worn=M.worn.filter(x=>x!==k);else if(M.worn.length>=G.MAX_ITEMS){Z('no');return toast('Đeo tối đa 3 món. Tháo bớt một món trước.')}else if(!canWear(k)){Z('no');return toast('Mỗi bóng chỉ đeo 1 món huyền thoại.')}else M.worn.push(k);Z('pickEvo');redraw()}},el('span',{class:'gi'},G.itemCanvas(k,34)),el('span',{},IT[k].name,itx(k,h))),
+  el('button',{class:'sell','aria-label':`Bán ${IT[k].name} lấy ${half(k)} vàng`,on:()=>{M.gold+=half(k);M.bag=M.bag.filter(x=>x!==k);M.worn=M.worn.filter(x=>x!==k);Z('buy');toast(`Đã bán ${IT[k].name}, +${half(k)} vàng`);redraw()}},'Bán +'+half(k))))):el('p',{class:'dim'},'Chưa có trang bị nào.'))}
+function buy(o){const x=IT[o.id];if(x.cost>M.gold){Z('no');return toast('Không đủ vàng')}M.gold-=x.cost;M.bag.push(o.id);if(canWear(o.id))M.worn.push(o.id);Z('buy');toast(`Đã mua ${x.name}`);o.id=null;shop()}
 /* ruột thẻ tiến hóa; tướng có nhánh thì thêm nhãn nhánh */
 const opt=(h,e,k)=>{const p=H[h].path;return[p&&el('i',{class:'br b'+k},p[k]),el('b',{},e[0]),el('span',{},p?e[1].replace(p[k]+' · ',''):e[1])].filter(Boolean)};
 function evo(i){
@@ -127,14 +143,15 @@ function evo(i){
   el('div',{class:'tabs',role:'tablist'},T.map((q,j)=>el('button',{class:'tab',role:'tab',disabled:gone(q.h),'aria-selected':String(j===i),on:()=>{Z('click');evo(j)}},G.heroCanvas(q.h,58),el('span',{},el('b',{},H[q.h].name),gone(q.h)?el('small',{class:'dim'},'Đã vỡ'):el('span',{class:'dots'},q.ev.map(v=>el('i',{class:v>=0?'on':''}))))))),
   el('div',{class:'card pas col'},el('p',{},el('b',{},ps[0]+': '),ps[1]),statLine(b.h),x.path&&left===0&&b.ev[0]===b.ev[1]&&b.ev[1]===b.ev[2]&&el('p',{class:'same'},`Đủ 3 tiến hóa nhánh ${x.path[b.ev[0]]}: mọi chiêu rẻ hơn ${Math.round(x.P.path*100)}%.`)),
   [['A','Mỗi lần chạm'],['B','Đếm chạm'],['C','Theo thời gian']].map(([a,t],r)=>el('div',{class:'evo'},el('div',{},el('b',{},a),el('span',{class:'dim'},t)),el('div',{class:'opts'},ev[r].map((e,k)=>el('button',{class:'opt','aria-pressed':String(b.ev[r]===k),on:()=>{b.ev[r]=k;Z('pickEvo');evo(i)}},...opt(b.h,e,k)))))),
-  M.bag.length>0&&wear(()=>evo(i)),
+  M.bag.length>0&&wear(()=>evo(i),b.h),
   el('div',{class:'row foot'},btn('← Shop',shop),btn('Ngẫu nhiên',()=>{b.ev=b.ev.map(()=>ri(3));Z('crank');evo(i)}),el('span',{class:'sp'}),btn(left?`Còn ${left} lựa chọn`:'Chọn hướng →',aim,'go',{disabled:left>0})));
  app.firstChild.style.animation='none';scrollTo(0,y)}
-function botBall(){const E=M.bot;for(let n=0;n<9;n++){const o=G.IKEYS.filter(k=>!E.bag.includes(k)&&IT[k].cost<=E.gold);if(!o.length)break;const k=pick(o);E.gold-=IT[k].cost;E.bag.push(k)}
- const bag=E.bag.slice(),items=[];while(items.length<G.MAX_ITEMS&&bag.length)items.push(bag.splice(ri(bag.length),1)[0]);
+function botBall(){const E=M.bot;for(let n=0;n<9;n++){const alive=E.squad.map(b=>b.h).filter(h=>!M.dead[1].includes(h)),o=G.IKEYS.filter(k=>!E.bag.includes(k)&&IT[k].cost<=E.gold&&alive.some(h=>G.works(h,k))&&(!IT[k].leg||(M.round>=G.LEG_ROUND&&Math.random()<.15)));if(!o.length)break;const fo=o.filter(k=>alive.some(h=>G.fits(h,k))),k=pick(fo.length&&Math.random()<.5?fo:o);E.gold-=IT[k].cost;E.bag.push(k)}
+ /* đeo món chạy được với bóng h, ưu tiên món hợp */
+ const gearFor=h=>{const l=E.bag.filter(k=>G.works(h,k)).map(k=>[Math.random()+(G.fits(h,k)?.6:0)+IT[k].cost*.12,k]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),r=[];for(const k of l)if(r.length<G.MAX_ITEMS&&!(IT[k].leg&&r.some(w=>IT[w].leg)))r.push(k);return r};
  /* máy phóng về phía địch lệch tối đa 60°; khi bóng của bạn đang trụ sân thì máy đánh thử vài trận để chọn bóng khắc chế */
- const aim=(1800+ri(1200)-600)%3600,L=M.live[1];if(L)return{...L,items,aim};
- const F=M.live[0],al=E.squad.filter(b=>!M.dead[1].includes(b.h)).map(b=>({h:b.h,ev:[ri(3),ri(3),ri(3)],items,aim}));if(!F)return pick(al);
+ const aim=(1800+ri(1200)-600)%3600,L=M.live[1];if(L)return{...L,items:gearFor(L.h),aim};
+ const F=M.live[0],al=E.squad.filter(b=>!M.dead[1].includes(b.h)).map(b=>({h:b.h,ev:[ri(3),ri(3),ri(3)],items:gearFor(b.h),aim}));if(!F)return pick(al);
  let best=al[0],top=-1;for(const b of al){let w=0;for(let i=0;i<5;i++)if(new G.Sim(ri(4294967296),[{...F,items:M.worn,aim:ri(3600)}],[b]).run().winner===1)w++;if(w>top){top=w;best=b}}return best}
 /* kéo để chọn hướng bóng bay ra; đường chấm vẽ sẵn cú nảy tường đầu tiên */
 function aim(){
@@ -159,7 +176,7 @@ function fight(seed,two){
  const side=(b,cls,name)=>{const bar=el('i'),n=el('small',{class:'num'}),ev=H[b.h].evo(b.P);ui[b.id]={bar,n};
   return el('div',{class:'side '+cls},el('div',{class:'fh'},G.heroCanvas(b.h,64),el('div',{},el('h3',{},name),el('div',{class:'bar'},bar),n)),
    el('div',{class:'evs'},b.ev.map((v,i)=>el('div',{},el('b',{},'ABC'[i]),el('span',{},ev[i][v][0],el('small',{},ev[i][v][1]))))),
-   b.items.length>0&&el('div',{class:'its'},b.items.map(k=>el('span',{title:IT[k].name+': '+IT[k].d},G.itemCanvas(k,24),el('small',{},IT[k].name)))))};
+   b.items.length>0&&el('div',{class:'its'},b.items.map(k=>el('span',{title:`${IT[k].name}: ${IT[k].stat}. ${IT[k].d}`,class:G.works(b.h,k)?'':'no'},G.itemCanvas(k,24),el('small',{},IT[k].name)))))};
  const cv=el('canvas',{id:'cv',role:'img','aria-label':'Sân đấu'}),sp=btn('×'+P.speed,()=>{P.speed=P.speed===1?2:1;save();sp.textContent='×'+P.speed;arena.speed=P.speed},'',{title:'Tốc độ xem'}),tm=el('span',{class:'pill'},'0s');
  show('fight',el('div',{class:'row hud'},team(false),tm,team(true),sp),el('div',{class:'stage'},side(sim.balls[my],'',P.name),cv,side(sim.balls[1-my],'foe',M.foe)));
  G.Snd.play('battle');let fr=0;

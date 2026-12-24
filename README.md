@@ -55,7 +55,12 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 1. Thêm mục vào `js/heroes3.js` và tên vào một nhóm trong `GROUPS`. 2. Thêm luật `R.ten` trong `js/sim3.js`. 3. Thêm mặt trong `js/art3.js`, vũ khí và đạn trong `js/render3.js`. 4. Thêm tên vào `HEROES` trong `server.py`. 5. Chạy `bal()`.
 
 ## Trang bị
-24 món, ba loại Công, Thủ, Nảy, đeo tối đa 3. Dữ liệu ở `ITEMS` trong `js/heroes.js`, luật trong `js/sim.js` (`itemWall`, `itemFoe`), hình vẽ ở `js/itemart.js`. Thêm món mới thì thêm cả giá vào `ITEMS` trong `server.py`.
+44 món, đeo tối đa 3. Mỗi món có chỉ số và một nội tại. Có các loại: Cơ bản, Hàng A/B/C (ăn theo nhánh tiến hóa), Hệ riêng, Khắc chế, Huyền thoại.
+
+- Mỗi lượt shop bày 5 món, ít nhất 1 món hợp đội (nhãn xanh "Hợp"). Bán lại được nửa giá.
+- Huyền thoại chỉ hiện từ hiệp 3 (10% mỗi lượt), mỗi bóng đeo 1 món.
+- Nội tại Hệ riêng không chạy với bóng khác hệ, chỉ số thì vẫn có.
+- Dữ liệu và luật ở `js/items.js`, chỗ gọi luật ở `js/sim.js` và `js/sim3.js`, hình ở `js/itemart.js`, hiệu ứng trên bóng ở `FX.item` trong `js/render3.js`. Thêm món mới thì thêm cả giá vào `ITEMS` trong `server.py`.
 
 ## Nhịp trận
 Bóng nảy nhanh (`SPEED`), va nhau bật mạnh (`KICK`), mỗi cú gây ít Dame. Trận 1v1 khoảng 33 giây. Từ giây 48 (`RAMP`) sát thương tăng dần.

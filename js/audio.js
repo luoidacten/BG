@@ -24,7 +24,7 @@ const S={
  hit(p=.5,n=0){const r=R();if(n>1){const f=392*Math.pow(2,[0,2,4,7,9,12,14,16,19,21,24][Math.min(10,n-2)]/12);tone('triangle',f,f*.99,.16,.13+p*.08);tone('sine',f*2,f*2,.1,.05)}tone('sine',(190-p*60)*r,42,.13+p*.12,.55+p*.4);hiss('bandpass',(2600-p*1100)*r,500,.06+p*.05,.35+p*.35,0,.8);tone('square',900*r,180,.025,.12+p*.1);if(p>.65){tone('sine',95,30,.32,.7);hiss('lowpass',900,120,.22,.4)}},
  wall(p=.3){tone('sine',(210+p*150)*R(),90,.1,.16+p*.2);tone('triangle',520*R(),260,.045,.06+p*.07)},
  boing(){tone('sine',150,520,.12,.4);tone('triangle',520,180,.22,.22,.1);tone('sine',300,90,.3,.35,.12)},stretch(){tone('sawtooth',90,310,.16,.07);tone('sine',180,620,.16,.16)},
- bell(){for(const[f,v]of[[660,.26],[1320,.14],[1762,.1],[2640,.05]])tone('sine',f,f*.995,.9,v)},steel(){tone('triangle',1500*R(),1400,.09,.09)},
+ bell(){for(const[f,v]of[[660,.26],[1320,.14],[1762,.1],[2640,.05]])tone('sine',f,f*.995,.9,v)},drum(){tone('sine',170,60,.24,.5);tone('triangle',340,90,.09,.2)},ice(){for(const f of[2100,2790,3520])tone('sine',f*R(),f*.96,.22,.07);tone('triangle',900,1500,.1,.08)},steel(){tone('triangle',1500*R(),1400,.09,.09)},
  blade(){hiss('highpass',3000,7000,.09,.22);tone('triangle',1500*R(),2300,.1,.1);tone('sine',170,60,.1,.35)},
  arrow(){hiss('bandpass',1800,4200,.1,.16,0,3)},fire(){hiss('lowpass',500,1700,.2,.3)},
  pierce(){tone('triangle',700*R(),200,.07,.2);hiss('bandpass',3200,1200,.05,.25)},

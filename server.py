@@ -9,9 +9,13 @@ START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian",
           "roxie", "alice", "lyra", "borg", "aria", "zero", "wukong", "boran", "ariston",
           "kip", "kazuki", "tsukiyo", "ryoma", "mirage", "phong", "harika", "hakari", "dracula", "batter"}
-ITEMS = {"edge": 4, "glove": 3, "rage": 3, "horn": 3, "fuse": 3, "venom": 3, "hammer": 4, "bell": 3,
-         "armor": 2, "ward": 2, "thorn": 3, "potion": 3, "fang": 3, "bubble": 3, "cloak": 3, "feather": 4,
-         "boots": 2, "spring": 2, "pogo": 2, "pinball": 3, "comet": 3, "compass": 2, "ice": 2, "hourglass": 2}
+ITEMS = {"edge": 5, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
+         "thorn": 3, "potion": 3, "ice": 2, "rage": 3, "flint": 3, "stud": 2, "crack": 3, "tar": 2,
+         "metro": 2, "coil": 3, "drum": 3, "frost": 4, "sun": 3, "seed": 2, "oil": 2, "chainx": 3,
+         "guard": 2, "horn": 3, "jade": 3, "scroll": 3, "quiver": 3, "ricochet": 3, "shard": 4, "bell": 3,
+         "anchor": 3, "grease": 2, "lens": 2, "cape": 3, "clear": 3, "calm": 2, "magnet": 2, "smoke": 2,
+         "crown": 7, "heart": 6, "void": 7, "storm": 6}
+LEGEND, LEG_ROUND = {"crown", "heart", "void", "storm"}, 3   # huyền thoại: từ hiệp 3, mỗi bóng 1 món
 PUBLIC = ("js", "css", "audio", "tools", "pwa")
 queue, rooms, tokens = [], {}, {}
 
@@ -51,12 +55,14 @@ def valid_ball(b, rnd):
         return None
     if len(set(items)) != len(items) or sum(ITEMS[x] for x in items) > START_GOLD + ROUND_GOLD * (rnd - 1):
         return None
+    if len(LEGEND & set(items)) > (rnd >= LEG_ROUND):
+        return None
     return {"h": h, "ev": ev, "items": items, "aim": aim}
 
 
 def valid_state(s):
     """Trạng thái bóng thắng, mang sang hiệp sau."""
-    if not isinstance(s, dict) or type(s.get("hp")) not in (int, float) or not 0 < s["hp"] <= 200:
+    if not isinstance(s, dict) or type(s.get("hp")) not in (int, float) or not 0 < s["hp"] <= 400:
         return None
     return {"hp": s["hp"], "used": s.get("used") is True, "phx": s.get("phx") is True}
 

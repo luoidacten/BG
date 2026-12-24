@@ -7,7 +7,7 @@ import server
 from aiohttp import ClientSession, web, WSServerHandshakeError
 
 U = "http://127.0.0.1:8791"
-OK = {"h": "koda", "ev": [0, 1, 2], "items": ["armor", "edge"], "aim": 450}
+OK = {"h": "koda", "ev": [0, 1, 2], "items": ["armor", "glove"], "aim": 450}
 ST = {"hp": 40.5, "used": False, "phx": False}
 
 async def until(ws, t):
@@ -26,8 +26,10 @@ async def pair(s):
     return a, b, ma, mb
 
 async def main():
-    js = open(os.path.join(ROOT, "js/heroes.js"), encoding="utf-8").read()   # giá và tên phải khớp hai bên
+    js = open(os.path.join(ROOT, "js/items.js"), encoding="utf-8").read()   # giá và tên phải khớp hai bên
     assert dict((k, int(v)) for k, v in re.findall(r"(\w+):\{name:'[^']+',cost:(\d+),tag", js)) == server.ITEMS
+    assert set(re.findall(r"(\w+):\{name:'[^']+',cost:\d+,tag:'Huyền thoại'", js)) == server.LEGEND
+    js = open(os.path.join(ROOT, "js/heroes.js"), encoding="utf-8").read()
     js += open(os.path.join(ROOT, "js/heroes3.js"), encoding="utf-8").read()
     assert set(re.findall(r"^(\w+):\{name", js, re.M)) == server.HEROES
     server.GRACE = 1.5
@@ -42,7 +44,7 @@ async def main():
         for rd in (1, 2, 3):
             assert (await until(a, "prep"))["round"] == rd; await until(b, "prep")
             for bad in (None, [], {**OK, "aim": 3600}, {**OK, "aim": 1.5}, {**OK, "h": []}, {**OK, "ev": [0, 1, 7]}, {**OK, "items": {}}, {**OK, "items": ["edge"] * 2}, {**OK, "items": ["x"]},
-                        {**OK, "items": ["armor", "ward", "ice", "boots"]}, *([{**OK, "items": ["edge", "fang"]}] if rd == 1 else [])):
+                        {**OK, "items": ["armor", "ward", "ice", "boots"]}, *([{**OK, "items": ["edge", "fang"]}] if rd == 1 else []), *([{**OK, "items": ["heart"]}] if rd < 3 else [])):
                 await a.send_json({"t": "ball", "ball": bad, "round": rd})
             await a.send_json({"t": "ball", "ball": {**OK, "h": "elara"}, "round": rd + 1})   # sai vòng
             await a.send_str("không phải json"); await a.send_json([1])
@@ -56,7 +58,7 @@ async def main():
             await a.send_json({"t": "result", "w": 1, "h": "x", "round": rd, "s": {"hp": 9999}})     # máu bậy bị bỏ qua
             for w in (a, b): await w.send_json({"t": "result", "w": 1, "h": "x", "round": rd, "s": ST})
             assert (await until(a, "scored"))["score"] == [0, rd]
-            await asyncio.sleep(1.2)                           # chờ hồi hạn mức chống spam
+            await asyncio.sleep(1.8)                           # chờ hồi hạn mức chống spam
         o = await until(b, "over"); assert o["w"] == 1 and o["why"] == "score"
         await a.close(); await b.close()
 
