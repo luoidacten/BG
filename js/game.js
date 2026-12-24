@@ -139,8 +139,8 @@ function buy(o){const x=IT[o.id];if(x.cost>M.gold){Z('no');return toast('Không 
 /* ruột thẻ tiến hóa; tướng có nhánh thì thêm nhãn nhánh */
 const opt=(h,e,k)=>{const p=H[h].path;return[p&&el('i',{class:'br b'+k},p[k]),el('b',{},e[0]),el('span',{},p?e[1].replace(p[k]+' · ',''):e[1])].filter(Boolean)};
 /* thiếu nữ: mỗi ô hiện thêm mặt phù thủy ở dưới */
-const opt2=(h,r,e,k)=>{const w=H[h].witch;if(!w)return opt(h,e,k);const q=H[w].evo(H[w].P)[r][k];return[...opt(h,e,k),el('div',{class:'wf'},el('b',{},q[0]),el('span',{},q[1]))]};
-const witchNote=h=>{const w=H[h].witch;if(!w)return null;const x=H[w],p=x.passive(x.P);return el('div',{class:'wn'},G.heroCanvas(w,58),el('p',{},el('b',{},'Hóa '+x.name+' – '+p[0]+': '),p[1],el('small',{},'Khi Ô Uế đầy, bóng đổi hẳn sang phù thủy và dùng phần chữ tím của ô đã chọn.')))};
+const opt2=(h,r,e,k)=>{const w=H[h].witch||H[h].bot,q=w&&H[w].evo(H[w].P)[r][k];if(!q)return opt(h,e,k);return[...opt(h,e,k),el('div',{class:'wf'+(H[h].bot?' bot':'')},el('b',{},q[0]),el('span',{},q[1]))]};
+const witchNote=h=>{const w=H[h].witch;if(H[h].bot){const x=H[H[h].bot],p=x.passive(x.P);return el('div',{class:'wn bot'},G.heroCanvas(H[h].bot,58),el('p',{},el('b',{},x.name+' – '+p[0]+': '),p[1],el('small',{},'Lúc lái T-Zero: mọi sát thương trừ vào robot, máu Roxie khóa nguyên. Phần ghi T-Zero ở ô A, B là chiêu của robot.')))}if(!w)return null;const x=H[w],p=x.passive(x.P);return el('div',{class:'wn'},G.heroCanvas(w,58),el('p',{},el('b',{},'Hóa '+x.name+' – '+p[0]+': '),p[1],el('small',{},'Khi Ô Uế đầy, bóng đổi hẳn sang phù thủy và dùng phần chữ tím của ô đã chọn.')))};
 function evo(i){
  M.phase='evo';M.pick=i;const T=M.squad,b=T[i],x=H[b.h],ps=x.passive(x.P),ev=x.evo(x.P),left=b.ev.filter(v=>v<0).length,y=scrollY;
  const F=foeB();
@@ -178,17 +178,17 @@ function ready(){close(false);if(M.sent)return;M.sent=true;const q=M.squad[M.pic
 let lock=null;const awake=async on=>{try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');else if(!on&&lock){lock.release();lock=null}}catch(e){}};
 function fight(seed,two){
  M.phase='fight';M.on=two.map(b=>b.h);close(false);$('#toast').classList.remove('on');awake(true);const my=M.side,sim=new G.Sim(seed,[two[0]],[two[1]]),ui={};
- const side=(b,cls,name)=>{const bar=el('i'),n=el('small',{class:'num'}),ev=H[b.h].evo(b.P),u=ui[b.id]={bar,n,h:b.h};
+ const side=(b,cls,name)=>{const bar=el('i'),n=el('small',{class:'num'}),ev=H[b.h].evo(b.P),bt=H[b.h].bot,bf=bt&&H[bt].evo(H[bt].P),u=ui[b.id]={bar,n,h:b.h};
   return u.box=el('div',{class:'side '+cls+(H[b.h].from?' wit':'')},el('div',{class:'fh'},G.heroCanvas(b.h,64),el('div',{},el('h3',{},name),el('div',{class:'bar'},bar),n)),
-   el('div',{class:'evs'},b.ev.map((v,i)=>el('div',{},el('b',{},'ABC'[i]),el('span',{},ev[i][v][0],el('small',{},ev[i][v][1]))))),
+   el('div',{class:'evs'},b.ev.map((v,i)=>el('div',{},el('b',{},'ABC'[i]),el('span',{},ev[i][v][0],el('small',{},ev[i][v][1]),bf&&bf[i][v]&&el('small',{class:'bf'},bf[i][v][0]+'. '+bf[i][v][1]))))),
    b.items.length>0&&el('div',{class:'its'},b.items.map(k=>el('span',{title:`${IT[k].name}: ${IT[k].stat}. ${IT[k].d}`,class:G.works(b.h,k)?'':'no'},G.itemCanvas(k,24),el('small',{},IT[k].name)))))};
  const cv=el('canvas',{id:'cv',role:'img','aria-label':'Sân đấu'}),sp=btn('×'+P.speed,()=>{P.speed=P.speed===1?2:1;save();sp.textContent='×'+P.speed;arena.speed=P.speed},'',{title:'Tốc độ xem'}),tm=el('span',{class:'pill'},'0s');
  show('fight',el('div',{class:'row hud'},team(false),tm,team(true),sp),el('div',{class:'stage'},side(sim.balls[my],'',P.name),cv,side(sim.balls[1-my],'foe',M.foe)));
  G.Snd.play('battle');let fr=0;
- arena=new G.Arena(cv,sim,my,{die(){},tick(){if(fr++%4)return;tm.textContent=sim.t>48?'Nổi điên!':Math.floor(sim.t)+'s';for(const b of sim.balls.slice(0,2)){let u=ui[b.id];if(u.h!==b.h){const o=u.box;o.replaceWith(side(b,o.classList.contains('foe')?'foe':'',b.team===my?P.name:M.foe));u=ui[b.id]}u.bar.style.transform=`scaleX(${Math.max(0,b.hp/b.max)})`;u.n.textContent=`${Math.ceil(b.hp)}/${b.max} · Dame ${b.dmg.toFixed(1)}`}},end:done});arena.speed=P.speed}
+ arena=new G.Arena(cv,sim,my,{die(){},tick(){if(fr++%4)return;tm.textContent=sim.t>48?'Nổi điên!':Math.floor(sim.t)+'s';for(const b of sim.balls.slice(0,2)){let u=ui[b.id];if(u.h!==b.h){const o=u.box;o.replaceWith(side(b,o.classList.contains('foe')?'foe':'',b.team===my?P.name:M.foe));u=ui[b.id]}u.bar.style.transform=`scaleX(${Math.max(0,b.hp/b.max)})`;u.n.textContent=b.pil?`${Math.ceil(b.hp)}/${b.max} · Roxie ${Math.ceil(b.pil.hp)}`:`${Math.ceil(b.hp)}/${b.max} · Dame ${b.dmg.toFixed(1)}`;u.bar.classList.toggle('steel',!!b.pil)}},end:done});arena.speed=P.speed}
 G.addEventListener('resize',()=>arena&&arena.size());
 function done(sim){
- if(M.phase!=='fight')return;awake(false);M.phase='res';const w=sim.winner,me=w===M.side,dr=w<0,wb=dr?null:sim.balls[w],st=wb&&{hp:Math.max(1,Math.round((wb.h===wb.h0?wb.hp:wb.hp/wb.max*wb.max0)*10)/10),used:wb.sv9?wb.sv9.used:wb.used,phx:!wb.sv9&&wb.phx};
+ if(M.phase!=='fight')return;awake(false);M.phase='res';const w=sim.winner,me=w===M.side,dr=w<0,wb=dr?null:sim.balls[w],hw=wb&&(wb.pil||wb)/* đang lái T-Zero: mang máu của Roxie */,st=wb&&{hp:Math.max(1,Math.round((wb.h===wb.h0?hw.hp:hw.hp/hw.max*wb.max0)*10)/10),used:wb.sv9?wb.sv9.used:wb.used,phx:!wb.sv9&&wb.phx};
  M.back=[M.live.slice(),M.dead.map(a=>a.slice())];sim.balls.slice(0,2).forEach((b,i)=>{if(i===w)M.live[i]={h:b.h0,ev:b.ev,...st};else{M.live[i]=null;M.dead[i].push(b.h0)}});M.on=null;
  if(M.mode==='net')G.Net.send({t:'result',w,s:st,h:sim.t.toFixed(4)+'|'+sim.balls.map(b=>b.hp.toFixed(3)).join(','),round:M.round});
  if(dr){M.score[0]++;M.score[1]++}else M.score[me?0:1]++;const g=GAIN+(dr||me?2:3);M.gold+=g;M.bot.gold+=GAIN+(dr||!me?2:3);Z(me?'win':'lose');

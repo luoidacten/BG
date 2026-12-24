@@ -7,7 +7,7 @@ const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478'
 const PREP=80,NEXT=50,WIN=3,GRACE=25,GOLD0=6,GOLD=8;
 const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join(''),wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* dấu phiên bản: hai máy khác số liệu tướng thì không ghép với nhau */
-const VER=(()=>{let h=7;const s=JSON.stringify([G.HKEYS.map(k=>[k,G.HEROES[k].hp,G.HEROES[k].P]),G.WKEYS.map(k=>[G.HEROES[k].hp,G.HEROES[k].P]),G.IKEYS.map(k=>[k,G.ITEMS[k].cost,G.ITEMS[k].st,G.ITEMS[k].P])]);for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return(h>>>0).toString(36)})();
+const VER=(()=>{let h=7;const s=JSON.stringify([G.HKEYS.map(k=>[k,G.HEROES[k].hp,G.HEROES[k].P]),G.WKEYS.concat('tzero').map(k=>[G.HEROES[k].hp,G.HEROES[k].P]),G.IKEYS.map(k=>[k,G.ITEMS[k].cost,G.ITEMS[k].st,G.ITEMS[k].P])]);for(let i=0;i<s.length;i++)h=Math.imul(h,31)+s.charCodeAt(i)|0;return(h>>>0).toString(36)})();
 /* ---- người giới thiệu ---- */
 function broker(id){return new Promise((ok,no)=>{let w,beat;try{w=new WebSocket(`${BROKER}?key=peerjs&id=${id}&token=${rnd(10)}&version=1.5.4`)}catch(e){return no(e)}
  const B={id,on:null,close(){clearInterval(beat);clearTimeout(to);B.on=null;w.close()},send(type,dst,cid,sdp){if(w.readyState===1)w.send(JSON.stringify({type,dst,payload:{sdp:{type:sdp.type,sdp:sdp.sdp},type:'data',connectionId:cid,label:cid,reliable:true,serialization:'json',browser:'chrome'}}))}};

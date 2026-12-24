@@ -71,6 +71,8 @@ const S={
  ray(){tone('sawtooth',1700,240,.3,.12);tone('sine',820,2400,.26,.16);hiss('bandpass',6200,1500,.28,.25,0,3)},
  fizz(){hiss('bandpass',3000,700,.22,.16,0,2);tone('sine',330,150,.18,.1)},
  bloom(){[330,415,494,622].forEach((f,i)=>tone('triangle',f,f*1.5,.34,.12,i*.03));tone('sine',150,40,.4,.6);hiss('bandpass',900,4200,.3,.25,0,1.4)},
+ mech(){for(const a of[0,.07,.13]){tone('square',(520+a*2200)*R(),260,.035,.09,a);hiss('highpass',4200,2400,.03,.16,a)}tone('sawtooth',160,420,.13,.06,.04)},
+ flame(){hiss('lowpass',500,2600,.75,.42);hiss('bandpass',900,1700,.6,.22,.05,1.2);tone('sawtooth',70,48,.6,.14)},
  slam(){tone('sine',150,34,.22,.7);hiss('lowpass',1300,160,.14,.5);tone('square',210,90,.06,.1)},
  steal(){tone('triangle',340,1080,.13,.18);tone('sine',1240,620,.12,.12,.1);hiss('bandpass',1800,5200,.14,.18,0,2)},
  spot(){tone('square',1900,1850,.025,.07);tone('triangle',784,790,.16,.12,.03);tone('triangle',1176,1180,.2,.09,.08)},
@@ -97,7 +99,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={dice:90,shotgun:80,scan:120,ray:120,fizz:120,bloom:200,slam:150,steal:90,spot:200,cheer:400,hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200,rail:90,horn:300,tuva:300,gallop:90,kazoo:250,bubble:70,munch:150,violin:180,guil:150};
+const MIN={mech:90,flame:300,dice:90,shotgun:80,scan:120,ray:120,fizz:120,bloom:200,slam:150,steal:90,spot:200,cheer:400,hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200,rail:90,horn:300,tuva:300,gallop:90,kazoo:250,bubble:70,munch:150,violin:180,guil:150};
 A.sfx=(k,p,q)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p,q)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});

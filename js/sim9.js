@@ -17,12 +17,12 @@ Object.assign(S,{
  /* ---- vật triệu hồi đổi phe ---- */
  pups9(b){return this.balls.filter(u=>u.pup9===b&&!u.dead)},
  steal9(b,u,x,y){const o=u.own,P=b.P;if(!u.kind||u.dead||u.st9||u.team===b.team||!o||this.pups9(b).length>=pupMax(b))return false;
-  u.st9=true;u.org9=o;u.oh9=o.h;u.pup9=b;u.team=b.team;u.pT9=u.kind==='okta'?P.okT:pupLife(b);u.pair={};u.sw={};
+  u.st9=true;u.org9=o;u.oh9=o.h;u.pup9=b;u.team=b.team;u.pT9=u.kind==='okta'||u.kind==='tzero'?P.okT:pupLife(b);u.pair={};u.sw={};
   if(KEEPS[u.kind]){u.own=stand(b,o);if(u.life!==undefined)u.life=99;const e=this.near(u);if(u.kind==='pole')u.ch=1;if(e&&u.nx!==undefined&&u.kind==='gun'){const[p,q]=dir(u,e);u.nx=p;u.ny=q}}
   else{u.k9=u.kind;u.look=u.look||u.h;u.kind=u.h='pup9';u.H=H.pup9;u.own=b;u.P=P;u.fix=u.nt=u.soft=false;u.life=undefined;u.hold=0;u.hp=u.max=Math.min(u.max,P.shadHp);u.spd=u.H.spd;u.r=Math.max(u.r,G.BALL_R*u.H.size);relaunch(this,u)}
   if(x!==undefined){u.x=x;u.y=y;inside(this,u)}this.e('steal9',{b:b.id,u:u.id,x:u.x,y:u.y});return true},
  /* rối hết giờ hoặc vỡ: trả chỗ cho chủ gốc */
- unpup9(b,u,die){const o=u.org9,k=u.k9||u.kind;if(!die){if(k==='okta'&&o&&!o.dead&&o.h===u.oh9){u.own=o;u.team=o.team;u.pup9=null;u.org9=null;u.pair={};this.e('pop9',{b:u.id,x:u.x,y:u.y});return}u.dead=true;this.e('pop9',{b:u.id,x:u.x,y:u.y})}
+ unpup9(b,u,die){const o=u.org9,k=u.k9||u.kind;if(!die){if((k==='okta'||k==='tzero')&&o&&!o.dead&&o.h===u.oh9){u.own=o;u.team=o.team;u.pup9=null;u.org9=null;u.pair={};this.e('pop9',{b:u.id,x:u.x,y:u.y});return}u.dead=true;this.e('pop9',{b:u.id,x:u.x,y:u.y})}
   if(o&&!o.dead&&o.h===u.oh9&&BACK[k])BACK[k](this,o,u);if(b.h==='dahlia'&&!b.dead&&b.ev[1]===2&&++b.et9>=this.bn(b,b.P.eatN)){b.et9=0;this.heal(b,b.P.eat);b.ex9=Math.min(b.P.eatMax,b.ex9+b.P.eatX);this.say(b,'NUỐT KHÁN GIẢ!')}},
  /* ---- độc thược dược: đủ tầng thì nở, Câm Lặng và xé bóng nạn nhân ---- */
  poison9(b,e,n){const P=b.P;if(b.dead||b.h!=='dahlia'||e.dead||e.kind||e.immune>0||e.egg>0||e.cling>0)return;const m=e.poi9||(e.poi9={n:0,a:0});m.s=b;m.d=b.dmg*P.poiTick;m.t=b.ev[2]===1&&late(b,P.nightT)?P.poiT2:P.poiT;m.n=Math.min(P.poiMax,m.n+n);if(m.n<P.poiMax||e.sm9>this.t||e.firm>0)return;
@@ -42,7 +42,7 @@ Object.assign(S,{
    if(b.sv9&&b.main&&(b.sv9.t-=DT)<=0&&(!busy(b)&&!b.im9&&!b.thr||b.sv9.t<-2&&b.egg<=0&&!b.wit))this.unmask9(b)}}
 });
 /* vật đổi phe mà vẫn làm việc cũ được; loại khác thành rối bay nảy */
-const KEEPS={decoy:1,turret:1,monkey:1,ghost:1,mirror:1,mclone:1,pole:1,gun:1,trap:1,troop:1,oca:1,image:1,okta:1};
+const KEEPS={decoy:1,turret:1,monkey:1,ghost:1,mirror:1,mclone:1,pole:1,gun:1,trap:1,troop:1,oca:1,image:1,okta:1,tzero:1};
 const BACK={okta(S,o){o.okT=o.ev[2]===1?o.P.okBack2:o.P.okBack},oca(S,o,u){R.raven.unit(S,o,{kind:'oca'})},troop(S,o,u){if(R.victoria.unit)R.victoria.unit(S,o,{kind:'troop',x:u.x,y:u.y})}};
 const pupMax=b=>b.ev[2]===1&&late(b,b.P.nightT)?b.P.pupMax2:b.P.pupMax,pupLife=b=>b.ev[2]===1&&late(b,b.P.nightT)?b.P.pupT2:b.P.pupT;
 /* người đứng tên: giữ số và ô tiến hóa của chủ cũ, nhưng ở phe và chỗ đứng của Dahlia */

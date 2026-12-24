@@ -79,6 +79,7 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 | `js/simw.js` | Luật 6 phù thủy |
 | `tools/stamp.py` | Gắn mã phiên bản vào js/css trong `index.html`. Chạy trước mỗi lần commit có sửa js hoặc css, nếu không trình duyệt dễ trộn file cũ với file mới |
 | `js/sim9.js` | Luật 7 tướng đợt 9 và hệ mới: vật triệu hồi đổi phe (`steal9`), đoán trước đường bay (`ahead9`), cải trang (`mask9`) |
+| `js/simr.js`, `js/renderr.js` | Roxie và robot T-Zero: luật và hình vẽ |
 | `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/render8.js`, `js/render9.js`, `js/renderw.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js`, `js/art8.js`, `js/art9.js`, `js/artw.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
@@ -114,7 +115,9 @@ Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng ngh�
 Luật giữ theo bản thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroes.js`). Khác đáng kể:
 - **Aria** là tinh linh, Oktava là Hộ Vệ Nốt Nhạc. Hai bóng nối bằng dây thun: Hộ Vệ tự nảy, dây căng quá thì giật hai bóng về nhau và nổ (`elastic` trong `js/sim.js`). Đủ 3 nốt thì phóng cả 3 nốt vừa dùng thành sóng âm xuyên thấu, thay cho Bản Nhạc theo màu nhiều nhất.
 - Dame gốc cao hơn (Zero 5.3) vì sân rộng nên ít chạm hơn.
-- Roxie: đạn ụ pháo tự đuổi địch, ụ 30 máu. Khai Tâm chỉ nổ khi địch đứng gần ụ.
+- Roxie và T-Zero làm lại theo `ROXIE_làm lại.md` (luật ở `js/simr.js`). Lúc lái, `hp/max` của bóng là của robot, máu Roxie cất trong `b.pil` và trả lại nguyên vẹn. Số khác bản thiết kế sau mô phỏng (bản đúng số thiết kế thắng 85%):
+  - Dame 3.37 → 2.22, mảnh miễn phí 8s → 10s, mỗi lần sửa robot 8 → 6, Khai Tâm ×2.5 → ×1.8, Pháo Kích ×0.7 → ×0.9, tầm Nam Châm 320 → 440.
+  - Buồng Lái: máu 45 → 28, Đấm ×1.6 → ×1.1, tự hủy ×2 → ×1. Tự Hành: máu 38 → 64 và tăng theo máu trang bị, Đấm ×1.1 → ×1.7, Che Chắn tầm 130 → 200, hồi 2.5s → 1s; hưởng tốc của Roxie, đòn của nó hút máu về cho Roxie. Cyborg: tay ×1.5 → ×1.25, giáp 14 → 10.
 - Alice: đủ 100 Náo Nhiệt thì sinh ngay một bóng giả.
 - Borg: Đấu Trường La Mã chỉ mở khi địch ở gần.
 - Zero: Đạn Nổ nổ lan khi chạm tường, trúng thẳng thì thêm 20% sát thương.

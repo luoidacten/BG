@@ -1,4 +1,4 @@
-importScripts('../js/heroes.js','../js/heroes3.js','../js/heroes5.js','../js/heroes6.js','../js/heroes8.js','../js/heroes9.js','../js/heroesw.js','../js/items.js','../js/sim.js','../js/sim3.js','../js/sim5.js','../js/sim6.js','../js/sim8.js','../js/simw.js','../js/sim9.js');
+importScripts('../js/heroes.js','../js/heroes3.js','../js/heroes5.js','../js/heroes6.js','../js/heroes8.js','../js/heroes9.js','../js/heroesw.js','../js/items.js','../js/sim.js','../js/sim3.js','../js/sim5.js','../js/sim6.js','../js/sim8.js','../js/simw.js','../js/sim9.js','../js/simr.js');
 // Chạy n trận 1v1 ngẫu nhiên, trả về thắng/thua theo tướng và theo từng tiến hóa
 onmessage=m=>{const{n,seed,P,mix,only}=m.data;if(P)for(const h in P)Object.assign(HEROES[h],P[h].H||{}),Object.assign(HEROES[h].P,P[h].P||{});
  let s=seed;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},out={h:{},v:{},e:{},t:[],draw:0,left:0,n:0,mm:0};
