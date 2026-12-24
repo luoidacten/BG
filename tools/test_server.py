@@ -31,6 +31,7 @@ async def main():
     assert set(re.findall(r"(\w+):\{name:'[^']+',cost:\d+,tag:'Huyền thoại'", js)) == server.LEGEND
     js = open(os.path.join(ROOT, "js/heroes.js"), encoding="utf-8").read()
     js += open(os.path.join(ROOT, "js/heroes3.js"), encoding="utf-8").read()
+    js += open(os.path.join(ROOT, "js/heroes5.js"), encoding="utf-8").read()
     assert set(re.findall(r"^(\w+):\{name", js, re.M)) == server.HEROES
     server.GRACE = 1.5
     r = web.AppRunner(server.make()); await r.setup(); await web.TCPSite(r, "127.0.0.1", 8791).start()

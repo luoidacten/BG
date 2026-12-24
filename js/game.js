@@ -184,7 +184,7 @@ function fight(seed,two){
 G.addEventListener('resize',()=>arena&&arena.size());
 function done(sim){
  if(M.phase!=='fight')return;awake(false);M.phase='res';const w=sim.winner,me=w===M.side,dr=w<0,wb=dr?null:sim.balls[w],st=wb&&{hp:Math.max(1,Math.round(wb.hp*10)/10),used:wb.used,phx:wb.phx};
- M.back=[M.live.slice(),M.dead.map(a=>a.slice())];sim.balls.slice(0,2).forEach((b,i)=>{if(i===w)M.live[i]={h:b.h,ev:b.ev,...st};else{M.live[i]=null;M.dead[i].push(b.h)}});M.on=null;
+ M.back=[M.live.slice(),M.dead.map(a=>a.slice())];sim.balls.slice(0,2).forEach((b,i)=>{if(i===w)M.live[i]={h:b.h,ev:b.ev0||b.ev,...st};else{M.live[i]=null;M.dead[i].push(b.h)}});M.on=null;
  if(M.mode==='net')G.Net.send({t:'result',w,s:st,h:sim.t.toFixed(4)+'|'+sim.balls.map(b=>b.hp.toFixed(3)).join(','),round:M.round});
  if(dr){M.score[0]++;M.score[1]++}else M.score[me?0:1]++;const g=GAIN+(dr||me?2:3);M.gold+=g;M.bot.gold+=GAIN+(dr||!me?2:3);Z(me?'win':'lose');
  const mx=Math.max(...sim.balls.slice(0,2).map(b=>b.done),1),fin=()=>M.over||(M.mode==='bot'&&(Math.max(...M.score)>=NEED||M.round>=9));

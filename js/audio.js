@@ -38,6 +38,16 @@ const S={
  whoosh(){hiss('bandpass',2600,420,.42,.5,0,1.6);tone('sine',620,150,.4,.12)},
  bite(){hiss('bandpass',1500,3200,.05,.4,0,2);hiss('lowpass',1200,240,.12,.4,.05);tone('square',170*R(),70,.1,.2)},
  sip(){tone('sine',240*R(),430,.09,.16);hiss('bandpass',600,1300,.08,.12,0,4)},
+ zapp(){hiss('highpass',2600*R(),8200,.09,.3);tone('sawtooth',1500*R(),190,.09,.12);tone('square',90,60,.08,.12)},
+ thunder(){hiss('lowpass',5200,90,.6,.8);tone('sawtooth',170,34,.45,.3);hiss('highpass',3200,9000,.12,.35);tone('sine',70,24,.7,.8,.04)},
+ witch(){for(const[f,g]of[[196,185],[233,220],[294,139]])tone('sawtooth',f,g*.5,1.1,.09);tone('sine',120,26,1,.8);hiss('bandpass',5200,300,.8,.35,0,2);[2100,1660,1320,990].forEach((f,i)=>tone('triangle',f*R(),f*.9,.25,.08,i*.06))},
+ glass(){for(let i=0;i<6;i++)tone('triangle',(2300+i*430)*R(),1500+i*200,.16,.07,i*.022);hiss('highpass',4200,9000,.16,.2)},
+ stop(){tone('sine',1100,80,.5,.4);for(let i=0;i<4;i++)tone('square',1800,1700,.02,.12,.06+i*.13);hiss('bandpass',3000,200,.5,.3,0,3)},
+ go(){tone('sine',90,900,.22,.35);hiss('bandpass',300,4200,.22,.35,0,2)},
+ tock(){for(let i=0;i<3;i++)tone('square',i%2?1300:1700,1200,.025,.16,i*.16)},
+ rew(){tone('sine',300,1400,.24,.2);tone('triangle',200,1900,.24,.1);hiss('bandpass',500,5200,.22,.18,0,4)},
+ gun(){hiss('lowpass',4200,200,.12,.6);tone('square',300*R(),60,.07,.22);tone('sine',120,40,.12,.4)},
+ ribbon(){hiss('bandpass',900,3600,.16,.25,0,3);tone('triangle',620,1240,.12,.14)},
  sleep(){tone('sine',660,440,.3,.14);tone('sine',550,330,.4,.12,.18)},
  nt0(){tone('triangle',523,523,.32,.2);tone('sine',1046,1046,.2,.08)},nt1(){tone('triangle',659,659,.32,.2);tone('sine',1318,1318,.2,.08)},nt2(){tone('triangle',784,784,.32,.2);tone('sine',1568,1568,.2,.08)},
  song(){[523,659,784,1046].forEach((f,i)=>tone('triangle',f,f,.45,.17,i*.05))},
@@ -57,7 +67,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300};
+const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150};
 A.sfx=(k,p,q)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p,q)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});

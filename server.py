@@ -8,7 +8,8 @@ PREP_TIME, NEXT_TIME, WIN_ROUNDS, GRACE = 80, 50, 3, 25   # GRACE: số giây ch
 START_GOLD, ROUND_GOLD, MAX_ITEMS = 6, 8, 3       # phải khớp js/game.js
 HEROES = {"classic", "elara", "valerius", "koda", "ignatius", "florian",
           "roxie", "alice", "lyra", "borg", "aria", "zero", "wukong", "boran", "ariston",
-          "kip", "kazuki", "tsukiyo", "ryoma", "mirage", "phong", "harika", "hakari", "dracula", "batter"}
+          "kip", "kazuki", "tsukiyo", "ryoma", "mirage", "phong", "harika", "hakari", "dracula", "batter",
+          "tesla", "loi", "mira", "seren", "rinne", "aurelia"}
 ITEMS = {"edge": 5, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass": 2, "ward": 2, "glove": 3,
          "thorn": 3, "potion": 3, "ice": 2, "rage": 3, "flint": 3, "stud": 2, "crack": 3, "tar": 2,
          "metro": 2, "coil": 3, "drum": 3, "frost": 4, "sun": 3, "seed": 2, "oil": 2, "chainx": 3,

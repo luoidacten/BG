@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 25 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+Có 31 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
 
 | Nhóm | Tướng |
 |---|---|
@@ -15,6 +15,8 @@ Có 25 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc th
 | Nội năng | Kip, Kazuki, Tsukiyo |
 | Combo | Ryoma, Mirage, Thanh Phong |
 | Săn mồi | Harika, Hakari, Dracula, Batter |
+| Sấm sét | Tesla, Lôi Minh |
+| Phép thuật | Mira, Seren, Rinne, Aurelia |
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -41,10 +43,11 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 ## Cấu trúc
 | File | Việc |
 |---|---|
-| `js/heroes.js`, `js/heroes3.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
+| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
 | `js/sim.js` | Lõi trận đấu, tất định theo seed |
 | `js/sim3.js` | Luật 10 tướng mới (bảng `RULE`) và hệ dùng chung: hướng mặt, vùng cảnh báo, Đánh Văng, Bám, Ngủ |
-| `js/render.js`, `js/render3.js`, `js/art.js`, `js/art3.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
+| `js/sim5.js` | Luật 6 tướng đợt 5 và hệ mới: vật thể cắm, hóa sét, Ngọc Linh Hồn và Phù Thủy, Ngưng Thời, Tua lại, tường kiếm |
+| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/art.js`, `js/art3.js`, `js/art5.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `server.py` | Ghép trận, phòng, tính điểm |
@@ -99,6 +102,16 @@ Luật giữ theo thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroe
 - **Koda:** Mùi Máu Tươi được thay bằng Cắn Giữ.
 - Sửa kèm: Ignatius Dịch Chuyển nổ ở chỗ cũ, Zero Nhảy Lùi có thêm giáp, Borg Nổi Điên tăng cả Dame.
 - Chưa làm: Bạch Diệp và Joker (phụ lục đợt 3).
+
+## Đợt 5: Sấm Sét và Thiếu Nữ Phép Thuật
+Luật theo TUONG_DOT5.md, số đã chỉnh qua mô phỏng (xem `js/heroes5.js`). Khác đáng kể với bản thiết kế:
+- **Ô Uế:** mỗi 1% máu mất tăng 1.7 (thay vì 1); Hạt Thanh Tẩy mọc mỗi 10s, tự tan sau 6s, xóa 20. Để nguyên số gốc thì gần như không trận nào hóa phù thủy.
+- **Mira:** các tia nhỏ xòe ra rồi chụm ngược lại, vì đấu 1v1 không có địch thứ hai để trúng.
+- **Rinne:** nghỉ ít nhất 1s giữa hai lượt chém từ tường sân. Vô Ảnh Bộ giảm nhẹ Dame, Không Hối Tiếc thêm Dame.
+- **Aurelia:** Loạt Đạn cần 4 súng, Hỏa Mai Tự Ngắm bắn đón đầu.
+- **Seren:** Vòng Lặp Vô Tận hồi trong khoảng 15–24% máu, Bước Thời Gian thêm sát thương.
+- **Tesla:** Siêu Dẫn tối đa 5 cột.
+- Hai phù thủy cùng lúc thì dùng kết giới của người hóa sau.
 
 ## Giới hạn hiện tại
 Gacha, vàng và kết quả tính ở máy người chơi. Server kiểm tra trang bị không vượt số vàng có thể kiếm được và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự chọn 3 bóng. Cần chuyển gacha lên server trước khi làm xếp hạng nghiêm túc.
