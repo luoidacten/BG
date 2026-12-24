@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 48 tướng và 6 phù thủy. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+Có 48 tướng và 6 phù thủy. Mở **Sổ tay tướng** để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**. Sảnh chỉ có vài bóng rơi rồi tan biến cho nhẹ máy.
 
 | Nhóm | Tướng |
 |---|---|
