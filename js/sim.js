@@ -159,13 +159,12 @@ note(b,k){const P=b.P;if(b.wq.length)return;b.notes.push(k);if(b.ev[0]===0&&b.no
  b.wq=b.notes;b.notes=[];b.wqT=.25;b.songs++;const e=this.near(b),o=this.kid(b,'okta');this.e('song',{b:b.id,n:b.wq.slice()});this.say(b,'PHÓNG NỐT!');
  if(b.ev[1]===1&&b.songs%this.bn(b,P.healN)===0){if(o)this.heal(o,P.heal);else this.callOkta(b)}
  if(b.ev[2]===0&&b.songs%P.symN===0){const k=this.kid(b,'okta');if(k&&e){this.say(b,'GIAO HƯỞNG!');k.immune=P.immT;for(const q of this.balls)if(q.team!==b.team&&!q.dead&&q.immune<=0)q.charm={k,t:this.t+P.charm}}}}
-/* Dây thun: chùng thì hai bóng nảy tự do, căng dần thì kéo nhẹ, quá tMax thì giật hai bóng về nhau */
-elastic(b,o){const P=b.P,dx=b.x-o.x,dy=b.y-o.y,l=len(dx,dy),x=dx/l,y=dy/l,go=q=>!(q.fly||q.lat||q.air||q.stun>0);o.len=l;
+/* Dây thun: trong tầm dây hai bóng nảy tự do, không có lực kéo nào; chỉ khi căng hết cỡ (o.mx, ngắn lại theo bo) mới giật về nhau rồi mỗi bóng văng một hướng */
+elastic(b,o){const P=b.P,dx=b.x-o.x,dy=b.y-o.y,l=len(dx,dy),x=dx/l,y=dy/l,go=q=>!(q.fly||q.lat||q.air||q.stun>0);o.mx=Math.min(P.tMax,(this.hi-this.lo)*P.tBox);
  if(o.snap>0){o.snap-=DT;if(go(o)){o.vx=x*P.snapV;o.vy=y*P.snapV}if(go(b)){b.vx=-x*P.snapV;b.vy=-y*P.snapV}
   for(const e of this.balls)if(e.team!==b.team&&!e.dead&&!o.sh.includes(e.id)&&segD(e.x,e.y,b.x,b.y,o.x,o.y)<e.r+40){o.sh.push(e.id);const s=(e.x-o.x)*-y+(e.y-o.y)*x>0?1:-1;this.hurt(e,b.dmg*P.snapX,b,'lunge',e.x,e.y);if(!e.dead)this.push(e,-y*s,x*s,520,b)}
-  if(l<b.r+o.r+24||o.snap<=0){o.snap=0;o.snapT=this.t+P.snapCd;const X=(b.x+o.x)/2,Y=(b.y+o.y)/2;let h=0;if(l<b.r+o.r+60)this.area(b,X,Y,P.snapR,q=>{h++;const m=len(q.x-X,q.y-Y);this.hurt(q,b.dmg*P.snapBoom,b,'boom');this.push(q,(q.x-X)/m,(q.y-Y)/m,480,b)});this.e('twang',{b:b.id,x:X,y:Y,r:P.snapR,h:o.sh.length+h})}return}
- if(l<=P.tether)return;const f=(l-P.tether)/(P.tMax-P.tether),k=(f>1?3200:700*f)*DT;o.vx+=x*k;o.vy+=y*k;b.vx-=x*k;b.vy-=y*k;
- if(f>=1&&this.t>=o.snapT&&go(o)&&go(b)){o.snap=.5;o.sh=[];this.say(b,'GIẬT DÂY!');this.e('snap',{b:b.id})}}
+  if(l<b.r+o.r+24||o.snap<=0){o.snap=0;o.snapT=this.t+P.snapCd;const X=(b.x+o.x)/2,Y=(b.y+o.y)/2;let h=0;if(l<b.r+o.r+60)this.area(b,X,Y,P.snapR,q=>{h++;const m=len(q.x-X,q.y-Y);this.hurt(q,b.dmg*P.snapBoom,b,'boom');this.push(q,(q.x-X)/m,(q.y-Y)/m,480,b)});this.e('twang',{b:b.id,x:X,y:Y,r:P.snapR,h:o.sh.length+h});for(const q of[b,o])if(go(q)){const a=this.rnd()*TAU;q.vx=dcos(a)*SPEED*q.spd;q.vy=dsin(a)*SPEED*q.spd}}return}
+ if(l>=o.mx&&this.t>=o.snapT&&go(o)&&go(b)){o.snap=.5;o.sh=[];this.say(b,'GIẬT DÂY!');this.e('snap',{b:b.id})}}
 swave(b,n){const P=b.P,e=this.near(b);if(!e)return;const back=b.ev[1]===2;
  if(n===1){const o=this.kid(b,'okta');for(const q of o?[b,o]:[b]){q.haste=P.blueT;q.hasteM=P.blueSpd}}
  if(n===2)b.ward=Math.max(b.ward,P.goldSh);
