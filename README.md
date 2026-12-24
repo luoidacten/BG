@@ -36,9 +36,22 @@ Mở địa chỉ "Điện thoại" mà server in ra. Nếu Windows hỏi tườ
 Rớt mạng giữa trận: có 25 giây để tự nối lại, quá giờ mới bị xử thua.
 
 ## Đưa lên mạng
-Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy được "Đấu với máy").
-- Lệnh chạy: `python server.py`, biến môi trường `HOST=0.0.0.0` và `PORT` do nhà cung cấp cấp.
-- Nếu để giao diện ở tên miền khác server: mở game với `?server=wss://dia-chi-server/ws` và đặt `BG_ORIGIN=https://ten-mien-giao-dien` cho server.
+Giao diện chạy trên GitHub Pages: https://luoidacten.github.io/BG/. Pages không chạy được Python, nên phần online cần thêm một máy chủ. Cấu hình sẵn cho **Render** gói Free (`render.yaml`).
+
+### Tạo máy chủ (làm một lần)
+1. Đăng ký ở https://render.com, chọn đăng nhập bằng GitHub.
+2. Mở https://render.com/deploy?repo=https://github.com/luoidacten/BG rồi bấm **Apply**.
+3. Chờ trạng thái **Live**, mở `https://bg-bong-dau.onrender.com/health`, thấy chữ `ok` là xong. Vào GitHub Pages bấm "Đấu online".
+
+Nếu Render cấp địa chỉ khác `bg-bong-dau.onrender.com` thì sửa dòng `BG_SERVER` trong `js/net.js`.
+Từ đó mỗi lần đẩy lên nhánh `main`, Render tự cập nhật máy chủ (trận đang đánh lúc đó sẽ bị ngắt).
+
+### Giới hạn của gói Free
+- 15 phút không ai chơi thì máy chủ ngủ, người vào kế tiếp chờ khoảng 1 phút. Game tự đánh thức khi mở trang và báo khi đang chờ.
+- 750 giờ chạy mỗi tháng, đủ cho một máy chủ chạy cả tháng. Render có thể khởi động lại bất cứ lúc nào, trận đang đánh sẽ mất.
+
+### Chỗ khác
+Nơi nào chạy được Python cũng được: lệnh `python server.py`, biến môi trường `HOST=0.0.0.0`, `PORT` do nhà cung cấp cấp, `BG_ORIGIN=https://ten-mien-giao-dien`. Thử nhanh bằng `?server=wss://dia-chi/ws`.
 
 ## Cấu trúc
 | File | Việc |
@@ -51,6 +64,7 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `server.py` | Ghép trận, phòng, tính điểm |
+| `render.yaml`, `.python-version` | Cấu hình máy chủ online trên Render |
 | `tools/balance.html` | Mở qua server, gõ `await bal(4000)` ở console để đo tỉ lệ thắng |
 | `tools/test_server.py` | Kiểm tra server |
 

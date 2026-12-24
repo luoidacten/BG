@@ -18,7 +18,8 @@ ITEMS = {"edge": 5, "armor": 2, "boots": 2, "fang": 3, "spring": 2, "hourglass":
          "crown": 7, "heart": 6, "void": 7, "storm": 6}
 LEGEND, LEG_ROUND = {"crown", "heart", "void", "storm"}, 3   # huyền thoại: từ hiệp 3, mỗi bóng 1 món
 PUBLIC = ("js", "css", "audio", "tools", "pwa")
-queue, rooms, tokens = [], {}, {}
+MAX_CONN = 500                                    # chặn quá tải trên máy chủ miễn phí
+queue, rooms, tokens, conns = [], {}, {}, set()
 
 
 class Player:
@@ -215,6 +216,7 @@ async def resume(ws, m):
 async def ws_handler(req):
     ws = web.WebSocketResponse(heartbeat=10, max_msg_size=8192)
     await ws.prepare(req)
+    conns.add(ws)
     p, allow, last = Player(ws), 30.0, time.monotonic()
     try:
         async for msg in ws:
@@ -268,6 +270,7 @@ async def ws_handler(req):
                 elif t == "quit":
                     await p.match.finish(1 - i, "quit")
     finally:
+        conns.discard(ws)
         if p.ws is ws:                     # nếu đã nối lại bằng kết nối khác thì bỏ qua
             leave(p)
             if p.match:
@@ -280,7 +283,14 @@ async def ws_entry(req):
     origin = req.headers.get("Origin")
     if origin and origin.split("://")[-1] != req.host and origin not in os.environ.get("BG_ORIGIN", "").split(","):
         raise web.HTTPForbidden()
+    if len(conns) >= MAX_CONN:
+        raise web.HTTPServiceUnavailable()
     return await ws_handler(req)
+
+
+async def health(_):
+    """Nhà cung cấp dùng để kiểm tra; game gọi trước để đánh thức máy chủ đang ngủ."""
+    return web.Response(text="ok")
 
 
 @web.middleware
@@ -300,6 +310,7 @@ def make():
     app.router.add_get("/", index)
     app.router.add_get("/index.html", index)
     app.router.add_get("/ws", ws_entry)
+    app.router.add_get("/health", health)
     for d in PUBLIC:
         app.router.add_static("/" + d, os.path.join(ROOT, d))
     return app
@@ -324,4 +335,4 @@ if __name__ == "__main__":
     print(f"PC này:      http://localhost:{port}")
     if lan:
         print(f"Điện thoại:  http://{lan_ip()}:{port}   (cùng Wi-Fi)")
-    web.run_app(make(), host=os.environ.get("HOST", "0.0.0.0" if lan else "127.0.0.1"), port=port, print=None)
+    web.run_app(make(), host=os.environ.get("HOST", "0.0.0.0" if lan else "127.0.0.1"), port=port, print=None, shutdown_timeout=5)

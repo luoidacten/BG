@@ -1,0 +1,16 @@
+# Máy chủ online của BG trên Render (gói Free, không cần thẻ). Hướng dẫn: README.md, mục "Đưa lên mạng".
+services:
+  - type: web
+    name: bg-bong-dau
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: BG_ORIGIN
+        value: https://luoidacten.github.io

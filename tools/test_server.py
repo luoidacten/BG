@@ -36,11 +36,20 @@ async def main():
     server.GRACE = 1.5
     r = web.AppRunner(server.make()); await r.setup(); await web.TCPSite(r, "127.0.0.1", 8791).start()
     async with ClientSession() as s:
-        for p in ("/server.py", "/.git/config", "/js/../server.py", "/js/%2e%2e/server.py", "/TUONG_MAU.md"):
+        async with s.get(U + "/health") as q: assert q.status == 200 and await q.text() == "ok"
+        for p in ("/render.yaml", "/server.py", "/.git/config", "/js/../server.py", "/js/%2e%2e/server.py", "/TUONG_MAU.md"):
             async with s.get(U + p) as q: assert q.status in (403, 404), (p, q.status)
         try:
             await s.ws_connect(U + "/ws", headers={"Origin": "https://evil.example"}); assert 0, "origin lạ lọt qua"
         except WSServerHandshakeError as e: assert e.status == 403
+        os.environ["BG_ORIGIN"] = "https://ban.github.io"      # giao diện đặt ở tên miền khác
+        w = await s.ws_connect(U + "/ws", headers={"Origin": "https://ban.github.io"}); assert len(server.conns) == 1
+        cap, server.MAX_CONN = server.MAX_CONN, 1              # đầy chỗ thì từ chối, có người ra thì vào được
+        try:
+            await s.ws_connect(U + "/ws"); assert 0, "vượt giới hạn kết nối"
+        except WSServerHandshakeError as e: assert e.status == 503
+        await w.close(); await asyncio.sleep(.1); assert not server.conns
+        server.MAX_CONN = cap
         a, b, *_ = await pair(s)                               # trận đủ 3 vòng
         for rd in (1, 2, 3):
             assert (await until(a, "prep"))["round"] == rd; await until(b, "prep")

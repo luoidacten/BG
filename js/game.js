@@ -66,8 +66,9 @@ function gearBook(){const T0=['Tất cả',...Object.keys(TG)],ks=G.IKEYS.filter
 
 /* ================= ONLINE ================= */
 async function online(kind,code){
- const wait=el('p',{},'Đang kết nối…');modal(true,()=>{G.Net.raw({t:'cancel'})},el('h2',{},kind==='queue'?'Tìm đối thủ':'Phòng bạn bè'),wait,btn('Hủy',()=>close()));
+ const wait=el('p',{},'Đang kết nối…');let quitted=false;modal(true,()=>{quitted=true;G.Net.stop();G.Net.raw({t:'cancel'})},el('h2',{},kind==='queue'?'Tìm đối thủ':'Phòng bạn bè'),wait,btn('Hủy',()=>close()));
  G.Net.on=msg=>{switch(msg.t){
+  case'waking':wait.textContent='Máy chủ đang ngủ, đang đánh thức… (khoảng 1 phút)';break;
   case'queued':wait.textContent='Đang chờ người chơi khác…';break;
   case'room':wait.replaceChildren('Gửi mã này cho bạn bè:',el('span',{class:'code',style:'display:block'},msg.code));break;
   case'err':close(false);toast(msg.m);break;
@@ -82,8 +83,8 @@ async function online(kind,code){
   case'scored':if(M){M.srv=msg;if(msg.desync)toast('Hai máy ra kết quả khác nhau, vòng này không tính')}break;
   case'over':if(M){M.over=msg;if(M.phase!=='fight'&&M.phase!=='res')final()}break;
   case'closed':close(false);if(M&&M.mode==='net'&&!M.over){toast('Mất kết nối server');hub()}break}};
- try{await G.Net.connect(P.name)}catch(e){close(false);toast('Chưa có server online. Bạn vẫn đấu với máy được.');return}
- if($('#modal').hidden)return;G.Net.start(kind==='join'?{t:'join',code}:{t:kind})}
+ try{await G.Net.connect(P.name)}catch(e){if(quitted)return;close(false);toast('Chưa nối được máy chủ online. Bạn vẫn đấu với máy được.');return}
+ if(quitted||$('#modal').hidden)return;G.Net.start(kind==='join'?{t:'join',code}:{t:kind})}
 function friends(){const i=el('input',{type:'text',maxlength:5,placeholder:'Mã 5 ký tự',style:'text-transform:uppercase','aria-label':'Mã phòng'});
  modal(true,null,el('h2',{},'Phòng bạn bè'),btn('Tạo phòng mới',()=>online('create'),'go'),el('div',{class:'row',style:'flex-wrap:nowrap'},i,btn('Vào',()=>i.value.trim()&&online('join',i.value.trim()),'me')),btn('Đóng',()=>close()))}
 
