@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 31 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+Có 37 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
 
 | Nhóm | Tướng |
 |---|---|
@@ -17,6 +17,7 @@ Có 31 tướng. Chạm vào bóng ngoài sảnh để xem nội tại, lọc th
 | Săn mồi | Harika, Hakari, Dracula, Batter |
 | Sấm sét | Tesla, Lôi Minh |
 | Phép thuật | Mira, Seren, Rinne, Aurelia |
+| Kẻ đặt cược | Death, Victoria, Gideon, Percy, Dr. Vector, Raven |
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -67,11 +68,12 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 ## Cấu trúc
 | File | Việc |
 |---|---|
-| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
+| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js`, `js/heroes6.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
 | `js/sim.js` | Lõi trận đấu, tất định theo seed |
 | `js/sim3.js` | Luật 10 tướng mới (bảng `RULE`) và hệ dùng chung: hướng mặt, vùng cảnh báo, Đánh Văng, Bám, Ngủ |
 | `js/sim5.js` | Luật 6 tướng đợt 5 và hệ mới: vật thể cắm, hóa sét, Ngọc Linh Hồn và Phù Thủy, Ngưng Thời, Tua lại, tường kiếm |
-| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/art.js`, `js/art3.js`, `js/art5.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
+| `js/sim6.js` | Luật 6 tướng đợt 6 và hệ mới: điểm ngọt cán/mũi của vũ khí quay, tia tức thời, gãy vũ khí |
+| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `js/peer.js` | Đấu trực tiếp hai máy, luật ghép trận dịch từ `server.py` |
@@ -141,3 +143,14 @@ Luật theo TUONG_DOT5.md, số đã chỉnh qua mô phỏng (xem `js/heroes5.js
 
 ## Giới hạn hiện tại
 Gacha, vàng và kết quả tính ở máy người chơi. Server kiểm tra trang bị không vượt số vàng có thể kiếm được và so kết quả hai bên, nhưng chưa chặn được người sửa code để tự chọn 3 bóng. Cần chuyển gacha lên server trước khi làm xếp hạng nghiêm túc.
+
+## Đợt 6: Kẻ Đặt Cược
+Luật theo TUONG_DOT6.md, độ dài đổi sang sân 1000, số đã chỉnh qua mô phỏng (xem `js/heroes6.js`). Khác đáng kể với bản thiết kế:
+- **Death:** Lưỡi Kéo Tàn Phế làm móc gây ×1.4 Dame; Xoay Liềm chém nhẹ hơn.
+- **Victoria:** lính hưởng một phần máu và gấp đôi Dame cộng thêm của trang bị; Quân Đội Thép hồi lính sau 4s.
+- **Gideon:** Cán Kiếm gây một phần sức mũi kiếm; Chém Gãy Thần Binh thêm 20% sát thương mũi kiếm để vẫn có ích khi địch không cầm vũ khí quay.
+- **Percy:** Mũi Xuyên thêm sát thương vì đấu 1v1 ít khi có bóng phía sau.
+- **Dr. Vector:** Laser Gấp Khúc bật ngược về phía địch; Ổ Mở Rộng 20 phát.
+- **Raven:** Dame cộng thêm của trang bị tính ×3 cho phát tỉa; trong Bom Khói tỉa mạnh hơn.
+
+Cân bằng 1v1: 37 tướng nằm trong khoảng 42–58% (4.500 trận, không trang bị).
