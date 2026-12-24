@@ -212,11 +212,10 @@ R.hakari={init(b){b.fx=b.team?-1:1;b.fy=0;b.cf=0;b.cn=0;b.sn=0;b.lastC=-9;b.stm=
  rad:b=>b.P.R*(b.ev[0]===0?b.P.longX:1),
  tick(S,b,P,ev){const e=S.near(b);if(!e)return;S.turn(b,e.x-b.x,e.y-b.y,P.turn);const rad=this.rad(b);if(b.stm>0)b.stm-=DT;if(b.prr>0){b.prr-=DT;S.cutShots(b,p=>len(p.x-b.x,p.y-b.y)<rad)}
   if(S.t-b.lastC>P.rampReset)b.cn=0;b.rp=ev[2]===0&&late(b,P.maxT)?P.rampMax:Math.min(P.rampMax,1+P.ramp*Math.floor(b.cn/P.rampN));
-  b.cf-=DT;if(b.cf<=0){let n=0;S.foes(b,q=>{let m=0;if(b.stm>0){if(len(q.x-b.x,q.y-b.y)<rad+q.r)m=1.2}else if(S.cone(b,q,rad,P.deg,b.fx,b.fy))m=1;else if(ev[0]===1&&S.cone(b,q,rad,P.deg,-b.fx,-b.fy))m=P.backX;if(!m)return;n++;if(ev[0]===1&&(b.cn+1)%P.dualN===0){m*=2;S.e('cross',{x:q.x,y:q.y})}
+  b.cf-=DT;if(b.cf<=0){let n=0;S.foes(b,q=>{let m=0;if(b.stm>0){if(len(q.x-b.x,q.y-b.y)<rad+q.r)m=1.2}else if(S.cone(b,q,rad,P.deg,b.fx,b.fy))m=1;else if(ev[0]===1&&S.cone(b,q,rad,P.deg,-b.fx,-b.fy))m=P.backX;if(!m)return;n++;if(ev[0]===1&&(b.cn+1)%P.dualN===0){m*=P.dualX;S.e('cross',{x:q.x,y:q.y})}
      if(!S.hurt(q,b.dmg*P.cut*m,b,'cut'))return;if(ev[0]===2&&!q.dead){const w=q.bleed[b.id]||(q.bleed[b.id]={n:0,t:0,a:0});w.n=Math.min(P.max,w.n+1);w.t=P.bleedT}if(ev[2]===2&&late(b,P.healT))S.heal(b,P.heal)});
     if(n){b.cf=P.tick/b.rp;b.cn++;b.sn++;b.lastC=S.t;S.e('fan',{b:b.id,x:b.x,y:b.y,fx:b.fx,fy:b.fy,r:rad,deg:b.stm>0?360:P.deg,cut:b.cn%2});if(ev[1]===0&&b.sn>=P.stormN&&b.stm<=0){b.sn=0;b.stm=P.stormT;S.say(b,'BÃO KIẾM!')}}}
   if(ev[2]===1&&b.C>=P.ghostT*b.cd){b.C=0;S.say(b,'TRẢM ẢNH!');for(let i=0;i<P.ghostN;i++){const a=TAU*i/P.ghostN+S.rnd(),x=clamp(e.x+dcos(a)*230,S.lo+20,S.hi-20),y=clamp(e.y+dsin(a)*230,S.lo+20,S.hi-20),l=len(e.x-x,e.y-y);S.shoot(b,{type:'hghost',x,y,vx:(e.x-x)/l*900,vy:(e.y-y)/l*900,r:34,d:P.ghostX,pierce:true,life:.55})}}},
- pull:950,
  def:(S,b,s,a)=>b.prr>0?a*.75:a,
  wall(S,b,P,ev){if(ev[1]===1&&b.c.wall%P.rushN===0){const e=S.near(b);if(e)S.launch(b,e.x-b.x,e.y-b.y,P.rushSpd,P.rushT)}},
  by(S,b,e,P,ev){if(ev[1]===2&&b.c.by%P.parryN===0){b.prr=P.parryT;S.say(b,'GẠT ĐẠN!')}}};

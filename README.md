@@ -56,14 +56,16 @@ Phần online cần một máy chạy được Python (GitHub Pages chỉ chạy
 
 ## Khác với TUONG_MAU.md
 Số trong bản mẫu cho trận quá lệch, nên đã chỉnh theo hàng nghìn trận 1v1 mô phỏng (số hiện tại nằm trong `js/heroes.js`):
-- Dame gốc của các tướng (trừ Classic) khoảng 1.8–3.7 thay vì 1; Classic tăng 0.27 mỗi lần chạm thay vì 2.
-- **Florian:** chạy đi nhặt hoa, nhặt được thì tụ lực 0.3s rồi Đâm Lao xuyên qua địch (bản mẫu là lao tới chỗ hoa).
-- Bóng bị hút nhẹ về phía địch để va chạm liên tục. Từ giây 42 sát thương tăng dần để trận luôn kết thúc.
+- Dame gốc của các tướng khác 1, xem `js/heroes.js`; Classic tăng 0.22 mỗi lần chạm thay vì 2.
+- **Elara:** mỗi loạt bắn xong, loạt sau thêm 1 mũi, tối đa cộng thêm 2 mũi + Dame cộng thêm. Địch ở ngay trước mặt thì lướt lùi và bắn tên băng làm chậm, hồi 6s. A2, A3, B1, B2, C1 đổi theo.
+- **Florian:** hoa ở gần tự bay về Florian, nhặt được thì tụ lực 0.3s rồi Đâm Lao xuyên qua địch (bản mẫu là lao tới chỗ hoa).
+- **Bóng chỉ nảy thẳng.** Muốn tự bẻ hướng về phía địch phải chọn tiến hóa có dòng Truy Đuổi (danh sách `HUNT` trong `js/heroes3.js`). Florian Vườn Hoa bẻ hướng tới hoa, Roxie Nam Châm tới bánh răng, T-Zero tới địch. Từ giây 42 sát thương tăng dần, từ giây 65 hai bên mất máu dần để trận luôn kết thúc.
 - Bỏ hệ thống sao vì shop không còn bán bóng.
 
 ## Khác với TUONG_DOT2.md
 Luật giữ theo bản thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroes.js`). Khác đáng kể:
-- Dame gốc cao hơn (Aria 2.5, Zero 5.8) vì sân rộng nên ít chạm hơn.
+- **Aria** là tinh linh, Oktava là Hộ Vệ Nốt Nhạc. Đủ 3 nốt thì phóng cả 3 nốt vừa dùng thành sóng âm xuyên thấu, thay cho Bản Nhạc theo màu nhiều nhất.
+- Dame gốc cao hơn (Zero 5.3) vì sân rộng nên ít chạm hơn.
 - Roxie: đạn ụ pháo tự đuổi địch, ụ 30 máu. Khai Tâm chỉ nổ khi địch đứng gần ụ.
 - Alice: đủ 100 Náo Nhiệt thì sinh ngay một bóng giả.
 - Borg: Đấu Trường La Mã chỉ mở khi địch ở gần.
