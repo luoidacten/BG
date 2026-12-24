@@ -134,7 +134,7 @@ R.ryoma={init(b){b.ch='';b.chT=0;b.ki=0;b.cb=0;b.cbT=-9;b.em=1;b.bh=-9},
 /* ================= MIRAGE ================= */
 const root=b=>b.own||b;
 const mirrors=(S,b)=>S.balls.filter(u=>u.kind==='mirror'&&u.own===b&&!u.dead);
-const place=(S,b,x,y)=>{const P=b.P,mx=b.ev[1]===1?P.illMax2:P.illMax,L=mirrors(S,b);if(L.length>=mx){let o=L[0];for(const u of L)if(u.life<o.life)o=u;o.dead=true;S.unitDie(o)}S.spawn(b,'mirror',x,y,{hp:P.illHp,life:b.ev[1]===1?P.illT2:P.illT,fix:true})};
+const place=(S,b,x,y)=>{const P=b.P,mx=b.ev[1]===1?P.illMax2:P.illMax,L=mirrors(S,b),st=S.balls.filter(u=>u.org9===b&&u.kind==='mirror'&&!u.dead).length;if(L.length+st>=mx){if(!L.length)return;let o=L[0];for(const u of L)if(u.life<o.life)o=u;o.dead=true;S.unitDie(o)}S.spawn(b,'mirror',x,y,{hp:P.illHp,life:b.ev[1]===1?P.illT2:P.illT,fix:true})};
 const step=(S,b,i,e)=>{const P=b.P,any=b.ev[2]===2&&late(b,P.fastT),lim=(any?P.chainT2:P.chainT)+cbT(b);if(b.sq&&S.t-b.sqT>lim)b.sq=0;if(!b.sq&&(i===0||any)){b.sqT=S.t}
  if(any?!(b.sq>>i&1):b.sq===(1<<i)-1){b.sq|=1<<i;S.e('note',{b:b.id,n:[1,2,0][i]});if(b.sq===7){b.sq=0;S.say(b,'HỘP TỬ THẦN!');const R=P.boxR*(b.ev[1]===0?P.boxR2:1);if(e)S.fall(b,e,{t:P.boxWarn,T:P.boxWarn,lk:.25,r:R,k:'box',fn:(S,m)=>{S.e('boom',{x:m.x,y:m.y,r:R*1.2,c:'magic'});S.area(b,m.x,m.y,R-25,q=>{S.hurt(q,b.dmg*P.boxX*cbX(b)*(b.ev[1]===0?P.boxX2:1)*(q.mk>S.t?P.markX:1),b,'big');S.stun(q,P.boxStun)})}})}return true}return false};
 const pin=(S,b,e)=>{e.mk=S.t+b.P.markT;return step(S,b,1,e)};

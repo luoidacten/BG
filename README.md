@@ -5,7 +5,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
 - Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
 
-Có 41 tướng và 6 phù thủy. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
+Có 48 tướng và 6 phù thủy. Chạm vào bóng ngoài sảnh để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**.
 
 | Nhóm | Tướng |
 |---|---|
@@ -19,6 +19,7 @@ Có 41 tướng và 6 phù thủy. Chạm vào bóng ngoài sảnh để xem n�
 | Phép thuật | Mira, Seren, Rinne, Aurelia, Kurena, Mochi |
 | Kẻ đặt cược | Death, Victoria, Gideon, Percy, Dr. Vector, Raven |
 | Thiết lập & Gọi | Rannata, July |
+| Lối riêng | Jack, Clint, Theron, Dr. Caelus, Galo, Dahlia, Luca |
 
 Shop chỉ bán trang bị, mỗi bóng đeo tối đa 3 món.
 
@@ -69,14 +70,15 @@ Nơi nào chạy được Python cũng được: lệnh `python server.py`, bi�
 ## Cấu trúc
 | File | Việc |
 |---|---|
-| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js`, `js/heroes6.js`, `js/heroes8.js`, `js/heroesw.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
+| `js/heroes.js`, `js/heroes3.js`, `js/heroes5.js`, `js/heroes6.js`, `js/heroes8.js`, `js/heroes9.js`, `js/heroesw.js` | Tướng, tiến hóa, vật phẩm. Số trong `P` dùng cho cả luật lẫn mô tả |
 | `js/sim.js` | Lõi trận đấu, tất định theo seed |
 | `js/sim3.js` | Luật 10 tướng mới (bảng `RULE`) và hệ dùng chung: hướng mặt, vùng cảnh báo, Đánh Văng, Bám, Ngủ |
 | `js/sim5.js` | Luật 6 tướng đợt 5 và hệ mới: vật thể cắm, hóa sét, Ngọc Linh Hồn và Phù Thủy, Ngưng Thời, Tua lại, tường kiếm |
 | `js/sim6.js` | Luật 6 tướng đợt 6 và hệ mới: điểm ngọt cán/mũi của vũ khí quay, tia tức thời, gãy vũ khí |
 | `js/sim8.js` | Luật 4 tướng đợt 8 và hệ mới: hóa bóng khác (`morph`), Gọi (đường cảnh báo rồi đàn chạy), dải sàn, vật cản tròn, ray và tàu |
 | `js/simw.js` | Luật 6 phù thủy |
-| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/render8.js`, `js/renderw.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js`, `js/art8.js`, `js/artw.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
+| `js/sim9.js` | Luật 7 tướng đợt 9 và hệ mới: vật triệu hồi đổi phe (`steal9`), đoán trước đường bay (`ahead9`), cải trang (`mask9`) |
+| `js/render.js`, `js/render3.js`, `js/render5.js`, `js/render6.js`, `js/render8.js`, `js/render9.js`, `js/renderw.js`, `js/art.js`, `js/art3.js`, `js/art5.js`, `js/art6.js`, `js/art8.js`, `js/art9.js`, `js/artw.js` | Vẽ sân, hiệu ứng va chạm, hình tướng |
 | `js/audio.js`, `audio/` | Âm thanh tổng hợp, nhạc CC0 (xem `audio/CREDITS.md`) |
 | `js/game.js`, `js/net.js` | HUB, shop, gacha, tiến hóa, online |
 | `js/peer.js` | Đấu trực tiếp hai máy, luật ghép trận dịch từ `server.py` |
@@ -164,4 +166,11 @@ Luật theo TUONG_DOT8.md và PHU_THUY.md. Khi Ô Uế đầy, thiếu nữ bi�
 - **Kurena:** Một Mình Chiến Đấu có thêm Dame. **Thiên Đường Đen:** Sa Ngã có thêm sát thương.
 - Đổi ô cũ: Gideon C1 **Nhất Kiếm Đoạn Sân**, Raven C3 **Lông Quạ**, Percy B1 **Lưới Bẫy**.
 
-Cân bằng 1v1: 41 tướng nằm trong khoảng 40–58% (12.600 trận, không trang bị).
+## Đợt 9
+Luật theo TUONG_DOT9.md, số đã chỉnh qua mô phỏng (xem `js/heroes9.js`). Khác đáng kể với bản thiết kế:
+- **Luca** là chàng trai trẻ, không để ria mép. Dấu nhận biết lúc cải trang là mũ sân khấu và ngôi sao trên má.
+- **Dahlia:** vật bị cướp chỉ còn 40% sức, đổi phe 5s, mỗi lần cướp cách nhau 6s, tối đa 2 rối. Vẫn khắc chế tướng triệu hồi mạnh hơn mức 60–65% của bản thiết kế: Alice và Luca gần như luôn thua cô.
+- **Dr. Caelus:** vòng đoán đúng cũng kích trang bị như một lần chạm địch.
+- Dame cộng thêm của trang bị nhân riêng theo tướng (`dx` trong `P`): Caelus ×2, Mira ×1.8, Aurelia ×1.4, Florian và Ignatius ×0.6.
+
+Cân bằng 1v1: 48 tướng nằm trong khoảng 43–62% (8.400 trận, không trang bị). Từng cặp đấu chênh nhiều hơn, vì có tướng khắc chế nhau.

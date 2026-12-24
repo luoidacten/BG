@@ -34,6 +34,7 @@ async def main():
     js += open(os.path.join(ROOT, "js/heroes5.js"), encoding="utf-8").read()
     js += open(os.path.join(ROOT, "js/heroes6.js"), encoding="utf-8").read()
     js += open(os.path.join(ROOT, "js/heroes8.js"), encoding="utf-8").read()
+    js += open(os.path.join(ROOT, "js/heroes9.js"), encoding="utf-8").read()
     assert set(re.findall(r"^(\w+):\{name", js, re.M)) == server.HEROES
     server.GRACE = 1.5
     r = web.AppRunner(server.make()); await r.setup(); await web.TCPSite(r, "127.0.0.1", 8791).start()

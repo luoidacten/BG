@@ -188,7 +188,7 @@ function fight(seed,two){
  arena=new G.Arena(cv,sim,my,{die(){},tick(){if(fr++%4)return;tm.textContent=sim.t>48?'Nổi điên!':Math.floor(sim.t)+'s';for(const b of sim.balls.slice(0,2)){let u=ui[b.id];if(u.h!==b.h){const o=u.box;o.replaceWith(side(b,o.classList.contains('foe')?'foe':'',b.team===my?P.name:M.foe));u=ui[b.id]}u.bar.style.transform=`scaleX(${Math.max(0,b.hp/b.max)})`;u.n.textContent=`${Math.ceil(b.hp)}/${b.max} · Dame ${b.dmg.toFixed(1)}`}},end:done});arena.speed=P.speed}
 G.addEventListener('resize',()=>arena&&arena.size());
 function done(sim){
- if(M.phase!=='fight')return;awake(false);M.phase='res';const w=sim.winner,me=w===M.side,dr=w<0,wb=dr?null:sim.balls[w],st=wb&&{hp:Math.max(1,Math.round((wb.h===wb.h0?wb.hp:wb.hp/wb.max*wb.max0)*10)/10),used:wb.used,phx:wb.phx};
+ if(M.phase!=='fight')return;awake(false);M.phase='res';const w=sim.winner,me=w===M.side,dr=w<0,wb=dr?null:sim.balls[w],st=wb&&{hp:Math.max(1,Math.round((wb.h===wb.h0?wb.hp:wb.hp/wb.max*wb.max0)*10)/10),used:wb.sv9?wb.sv9.used:wb.used,phx:!wb.sv9&&wb.phx};
  M.back=[M.live.slice(),M.dead.map(a=>a.slice())];sim.balls.slice(0,2).forEach((b,i)=>{if(i===w)M.live[i]={h:b.h0,ev:b.ev,...st};else{M.live[i]=null;M.dead[i].push(b.h0)}});M.on=null;
  if(M.mode==='net')G.Net.send({t:'result',w,s:st,h:sim.t.toFixed(4)+'|'+sim.balls.map(b=>b.hp.toFixed(3)).join(','),round:M.round});
  if(dr){M.score[0]++;M.score[1]++}else M.score[me?0:1]++;const g=GAIN+(dr||me?2:3);M.gold+=g;M.bot.gold+=GAIN+(dr||!me?2:3);Z(me?'win':'lose');

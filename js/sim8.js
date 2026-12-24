@@ -9,7 +9,7 @@ const free=e=>!e.dead&&!e.fix&&!(e.immune>0)&&!(e.firm>0)&&!(e.egg>0)&&!e.gh;
 const pull=(S,e,b,f)=>{if(e.dead||e.fix)return;const[x,y]=dir(e,b),vx=e.vx,vy=e.vy;S.push(e,x,y,f,b);if(e.vx!==vx||e.vy!==vy){e.vx-=vx*.8;e.vy-=vy*.8}};
 G.H8={dir,late,inside,relaunch,free,pull};
 /* thứ được giữ khi hóa bóng khác; còn lại lấy như một bóng vừa vào sân */
-const KEEP=['id','main','kind','own','team','x','y','vx','vy','done','h0','max0','stud','hrt','wardI','ward','wardT','sd','sdN','cr','hs','clT','iceT','iceN','brn','bleed','burn','crk','hvT','hvU','hvN','pair','flyI','stunCD','frzI','nohl','blind','sv9'];
+const KEEP=['id','main','kind','own','team','x','y','vx','vy','done','h0','max0','stud','hrt','wardI','ward','wardT','sd','sdN','cr','hs','clT','iceT','iceN','brn','bleed','burn','crk','hvT','hvU','hvN','pair','flyI','stunCD','frzI','nohl','blind','sv9','rv9','poi9','bn9','sm9','nw9','am9','ax9'];
 const mine=(b,q)=>q&&(q===b||q.own===b);
 Object.assign(S,{
  /* biến thành bóng h: chỉ số, nội tại và tiến hóa của h, giữ phần trăm máu và trang bị */

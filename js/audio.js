@@ -65,6 +65,16 @@ const S={
  gallop(){for(const a of[0,.055,.13])tone('sine',(190-a*300)*R(),70,.05,.32,a);hiss('lowpass',800,240,.16,.16)},
  kazoo(){[523,659,587,784].forEach((f,i)=>{tone('sawtooth',f*R(),f*1.02,.09,.07,i*.075);tone('square',f*2,f*2,.07,.025,i*.075)})},
  bubble(){tone('sine',380*R(),1150,.09,.26);tone('sine',760*R(),1500,.06,.12,.05)},
+ dice(){for(const a of[0,.05,.11,.19]){tone('triangle',(980-a*1500)*R(),420,.035,.16,a);hiss('highpass',3200,1800,.025,.14,a)}},
+ shotgun(){hiss('lowpass',4200,120,.3,.75);tone('sawtooth',150,34,.2,.3);tone('sine',120,28,.32,.8);hiss('highpass',2600,1200,.05,.3)},
+ scan(){tone('sine',980,1560,.1,.09);tone('sine',1960,2300,.07,.04,.08)},
+ ray(){tone('sawtooth',1700,240,.3,.12);tone('sine',820,2400,.26,.16);hiss('bandpass',6200,1500,.28,.25,0,3)},
+ fizz(){hiss('bandpass',3000,700,.22,.16,0,2);tone('sine',330,150,.18,.1)},
+ bloom(){[330,415,494,622].forEach((f,i)=>tone('triangle',f,f*1.5,.34,.12,i*.03));tone('sine',150,40,.4,.6);hiss('bandpass',900,4200,.3,.25,0,1.4)},
+ slam(){tone('sine',150,34,.22,.7);hiss('lowpass',1300,160,.14,.5);tone('square',210,90,.06,.1)},
+ steal(){tone('triangle',340,1080,.13,.18);tone('sine',1240,620,.12,.12,.1);hiss('bandpass',1800,5200,.14,.18,0,2)},
+ spot(){tone('square',1900,1850,.025,.07);tone('triangle',784,790,.16,.12,.03);tone('triangle',1176,1180,.2,.09,.08)},
+ cheer(){[523,659,784,1046].forEach((f,i)=>tone('square',f,f*1.01,.11,.06,i*.06));for(let i=0;i<7;i++)hiss('bandpass',(1300+i*160)*R(),1100,.035,.24,i*.055,2)},
  munch(){for(const a of[0,.09]){hiss('bandpass',1700,900,.045,.3,a,2);tone('triangle',320*R(),180,.05,.14,a)}},
  violin(){const f=[392,440,523,587][Math.random()*4|0];tone('sawtooth',f,f*1.01,.24,.07);tone('sawtooth',f*1.5,f*1.5,.2,.035);tone('sine',90,50,.14,.3)},
  guil(){hiss('highpass',2200,7600,.16,.4);tone('sawtooth',900,90,.16,.12);tone('sine',130,36,.24,.7,.1);tone('square',1400*R(),1300,.1,.09,.12)},
@@ -87,7 +97,7 @@ const S={
  win(){[523,659,784,1047,1319].forEach((f,i)=>{tone('square',f,f,.2,.08,i*.1);tone('triangle',f,f,.35,.16,i*.1)})},
  lose(){[440,392,330,247].forEach((f,i)=>tone('triangle',f,f*.97,.32,.17,i*.16))}
 };
-const MIN={hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200,rail:90,horn:300,tuva:300,gallop:90,kazoo:250,bubble:70,munch:150,violin:180,guil:150};
+const MIN={dice:90,shotgun:80,scan:120,ray:120,fizz:120,bloom:200,slam:150,steal:90,spot:200,cheer:400,hit:38,wall:60,blade:60,arrow:50,pierce:45,boom:90,heal:160,fire:60,dash:80,stun:120,block:60,clang:120,charge:80,cut:55,slash:120,bat:100,sip:110,ting:260,bite:120,whoosh:150,sleep:300,zapp:60,gun:55,ribbon:120,glass:120,thunder:200,steel:60,tock:200,rew:150,scythe:90,gsword:110,chainp:120,ghosts:400,snap6:120,stomp:100,sniper:120,caw:350,laser:55,radar:400,bugle:200,rail:90,horn:300,tuva:300,gallop:90,kazoo:250,bubble:70,munch:150,violin:180,guil:150};
 A.sfx=(k,p,q)=>{if(!ac||ac.state!=='running'||A.sound<=0||gate(k,MIN[k]||20))return;S[k](p,q)};
 addEventListener('pointerdown',()=>A.init());addEventListener('keydown',()=>A.init());
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else ac.resume()});

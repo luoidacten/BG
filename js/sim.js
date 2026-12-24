@@ -8,7 +8,7 @@ const len=(x,y)=>Math.sqrt(x*x+y*y)||1e-6;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return len(px-ax-dx*t,py-ay-dy*t)}
 
-const NONE=[],RULE=G.RULE={},FLY={arrow:1,frost:1,big:1,star:1,bullet:1,shell:1,fire:1,bubble:1,shuri:1,tfire:1,light:1,tick:1,musket:1,nbolt:1,rifle:1,snipe:1},SMALL={arrow:1,knife:1,bubble:1,star:1,petal:1,bullet:1,shell:1,note:1,axe:1,light:1,spark:1,dark:1,tick:1,musket:1,spear:1,nbolt:1,rifle:1,slug:1};
+const NONE=[],RULE=G.RULE={},FLY={arrow:1,frost:1,big:1,star:1,bullet:1,shell:1,fire:1,bubble:1,shuri:1,tfire:1,light:1,tick:1,musket:1,nbolt:1,rifle:1,snipe:1,dice9:1,vial9:1,petal9:1},SMALL={arrow:1,knife:1,bubble:1,star:1,petal:1,bullet:1,shell:1,note:1,axe:1,light:1,spark:1,dark:1,tick:1,musket:1,spear:1,nbolt:1,rifle:1,slug:1,dice9:1,vial9:1,petal9:1};
 /* hai vũ khí chạm nhau: cắt nhau hoặc đầu này sát thân kia */
 function cross(p,q){const o=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),a=o(p.x0,p.y0,p.x1,p.y1,q.x0,q.y0),b=o(p.x0,p.y0,p.x1,p.y1,q.x1,q.y1),c=o(q.x0,q.y0,q.x1,q.y1,p.x0,p.y0),d=o(q.x0,q.y0,q.x1,q.y1,p.x1,p.y1);
  return(a*b<0&&c*d<0)||segD(p.x1,p.y1,q.x0,q.y0,q.x1,q.y1)<8||segD(q.x1,q.y1,p.x0,p.y0,p.x1,p.y1)<8}
@@ -22,7 +22,8 @@ constructor(seed,A,B){
 }
 rnd(){this.s=(this.s+0x6D2B79F5)>>>0;let t=this.s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 mk(d,team,i,n,raw){
- const H=G.HEROES[d.h],P=H.P,it=d.items||[],I={},st={D:0,hp:0,spd:0,bnc:0,leech:0};for(const k of it){const X=G.ITEMS[k];if(G.works(d.h,k))I[k]=X.P;for(const q in X.st)st[q]+=X.st[q]}const D=st.D;
+ const H=G.HEROES[d.h],P=H.P,it=d.items||[],I={},st={D:0,hp:0,spd:0,bnc:0,leech:0};for(const k of it){const X=G.ITEMS[k];if(G.works(d.h,k))I[k]=X.P;for(const q in X.st)st[q]+=X.st[q]}const D=st.D*(P.dx||1); /* dx: Dame trang bị tính ×dx */
+ 
  const hp=H.hp+st.hp,a0=(this.rnd()-.5)*1.8+(team?PI:0),a=d.aim>=0?d.aim*PI/1800:a0;
  const spd=H.spd*(1+st.spd);
  const o={id:team*3+i,main:true,kind:'',own:null,team,h:d.h,H,P,ev:d.ev,items:it,I,leech:st.leech,D,dmg:P.dmg+D,hp:d.hp>0?Math.min(d.hp,hp):hp,max:hp,spd,r:BASE_R*H.size,
@@ -478,7 +479,7 @@ step(){
  for(const b of this.balls)if(!b.dead&&!b.zs){const a1=b.ang,a2=b.ang2;this.tick(b);if(b.jam>this.t){b.ang=a1;if(a2!==undefined)b.ang2=a2}else if(b.I.oil){b.ang+=(b.ang-a1)*b.I.oil.x;if(a2!==undefined)b.ang2+=(b.ang2-a2)*b.I.oil.x}}
  for(const f of this.flowers){f.t+=DT;if(f.g){f.x=clamp(f.x+f.vx*DT,this.lo+24,this.hi-24);f.y=clamp(f.y+f.vy*DT,this.lo+24,this.hi-24);f.vx*=.96;f.vy*=.96;if(f.k<this.t)for(const e of this.balls)if(!e.dead&&e.team!==(f.src>2?1:0)&&len(e.x-f.x,e.y-f.y)<e.r+16){f.k=this.t+.4;f.vx=e.vx*.9;f.vy=e.vy*.9;break}}if(f.on>=0){const e=this.balls[this.bi(f.on)];f.x=e.x;f.y=e.y}}
  for(const b of this.balls)if(!b.dead&&!b.zs)this.move(b);this.post5();const zt=this.zst,zf=o=>zt&&o.src.team!==zt.b.team;
- for(const o of this.balls)if(o.kind==='okta'&&!o.dead&&!o.own.dead&&!o.zs)this.elastic(o.own,o);
+ for(const o of this.balls)if(o.kind==='okta'&&!o.org9&&!o.dead&&!o.own.dead&&!o.zs)this.elastic(o.own,o);
  const B=this.balls;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++)if(!B[i].dead&&!B[j].dead)this.collide(B[i],B[j]);
  for(const b of B){b.x=clamp(b.x,this.lo+b.r,this.hi-b.r);b.y=clamp(b.y,this.lo+b.r,this.hi-b.r)}
  this.latches();this.weapons();this.projs();

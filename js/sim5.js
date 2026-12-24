@@ -8,10 +8,10 @@ const mine=(S,b,k)=>S.balls.filter(u=>u.kind===k&&u.own===b&&!u.dead);
 const gone=(S,u)=>{u.dead=true;S.e('pop5',{b:u.id,x:u.x,y:u.y})};
 /* chiêu hàng C của phù thủy: tên thời gian hồi theo ô, để lần đầu ra sớm */
 const CT={miraW:['endT'],serenW:['paradeT','','stopT'],rinneW:['finaleT'],aureliaW:['partyT','','swapT'],kurenaW:['hellT','','selfT'],mochiW:['gulpT','','chairT']};
-const HIST={seren:1,serenW:1};
+const HIST={seren:1,serenW:1,caelus:1};
 const EVER={includes:()=>true,filter(){return this}};
 /* vật thể cắm: đầy thì cái cũ nhất biến mất */
-const plant=(S,b,k,x,y,mx,o)=>{const L=mine(S,b,k);if(L.length>=mx)gone(S,L[0]);return S.spawn(b,k,x,y,Object.assign({fix:true,nt:true},o))};
+const plant=(S,b,k,x,y,mx,o)=>{const L=mine(S,b,k),n=S.kids(b,k);if(n>=mx){if(L.length)gone(S,L[0]);else if(n>mx||S.balls.some(u=>u.org9===b&&!u.dead))return null}return S.spawn(b,k,x,y,Object.assign({fix:true,nt:true},o))};
 /* điểm chạm tường */
 const at=(b,nx,ny)=>[b.x-nx*b.r,b.y-ny*b.r];
 /* ================= phần chạy mỗi bước (sim.js gọi) ================= */
