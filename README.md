@@ -41,9 +41,9 @@ Giao diện chạy trên GitHub Pages: https://luoidacten.github.io/BG/. Pages k
 ### Tạo máy chủ (làm một lần)
 1. Đăng ký ở https://render.com, chọn đăng nhập bằng GitHub.
 2. Mở https://render.com/deploy?repo=https://github.com/luoidacten/BG rồi bấm **Apply**.
-3. Chờ trạng thái **Live**, mở `https://bg-bong-dau.onrender.com/health`, thấy chữ `ok` là xong. Vào GitHub Pages bấm "Đấu online".
+3. Chờ trạng thái **Live**, mở địa chỉ Render cấp kèm `/health` (ví dụ `https://bg-bong-dau.onrender.com/health`), thấy chữ `ok` là được.
+4. Điền `BG_SERVER='wss://bg-bong-dau.onrender.com/ws'` (theo địa chỉ thật) trong `js/net.js` rồi đẩy lên GitHub. Lúc này còn để trống nên trang Pages chỉ đấu với máy.
 
-Nếu Render cấp địa chỉ khác `bg-bong-dau.onrender.com` thì sửa dòng `BG_SERVER` trong `js/net.js`.
 Từ đó mỗi lần đẩy lên nhánh `main`, Render tự cập nhật máy chủ (trận đang đánh lúc đó sẽ bị ngắt).
 
 ### Giới hạn của gói Free

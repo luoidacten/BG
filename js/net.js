@@ -1,11 +1,11 @@
 /* Kết nối server.py; tự nối lại khi rớt mạng (điện thoại khóa màn hình, đổi Wi-Fi/4G). Đổi server: ?server=wss://... */
-/* Máy chủ online khi game chạy trên GitHub Pages (Pages không chạy được Python). Đổi nhà cung cấp thì sửa dòng này. */
-const BG_SERVER='wss://bg-bong-dau.onrender.com/ws';
+/* Máy chủ online khi game chạy trên GitHub Pages (Pages không chạy được Python). Để trống = chưa có máy chủ. Có rồi thì điền, ví dụ 'wss://bg-bong-dau.onrender.com/ws'. */
+const BG_SERVER='';
 (function(G){'use strict';
 let ws=null,token=null,seen=0,last={},until=0,name='',retry=0,turn=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const N=G.Net={on:null,
+const N=G.Net={on:null,none:()=>!location.host||!N.url(),
  url(){const q=new URLSearchParams(location.search).get('server');if(q&&/^wss?:\/\//.test(q))return q;if(location.hostname.endsWith('.github.io'))return BG_SERVER;return(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'},
- open(ms){return new Promise((ok,no)=>{if(!location.host)return no();let w;try{w=new WebSocket(N.url())}catch(e){return no(e)}
+ open(ms){return new Promise((ok,no)=>{if(!location.host||!N.url())return no();let w;try{w=new WebSocket(N.url())}catch(e){return no(e)}
   const to=setTimeout(()=>{w.close();no()},ms||6000);w.onopen=()=>{clearTimeout(to);ws=w;ok()};w.onerror=()=>{clearTimeout(to);no()};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}
    if(m.n){if(m.n<=seen)return;seen=m.n}

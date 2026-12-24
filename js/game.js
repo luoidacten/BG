@@ -83,7 +83,7 @@ async function online(kind,code){
   case'scored':if(M){M.srv=msg;if(msg.desync)toast('Hai máy ra kết quả khác nhau, vòng này không tính')}break;
   case'over':if(M){M.over=msg;if(M.phase!=='fight'&&M.phase!=='res')final()}break;
   case'closed':close(false);if(M&&M.mode==='net'&&!M.over){toast('Mất kết nối server');hub()}break}};
- try{await G.Net.connect(P.name)}catch(e){if(quitted)return;close(false);toast('Chưa nối được máy chủ online. Bạn vẫn đấu với máy được.');return}
+ try{await G.Net.connect(P.name)}catch(e){if(quitted)return;close(false);toast(G.Net.none()?'Trang này chưa có máy chủ online. Bạn đấu với máy, hoặc chơi cùng Wi-Fi qua địa chỉ LAN.':'Chưa nối được máy chủ online. Bạn vẫn đấu với máy được.');return}
  if(quitted||$('#modal').hidden)return;G.Net.start(kind==='join'?{t:'join',code}:{t:kind})}
 function friends(){const i=el('input',{type:'text',maxlength:5,placeholder:'Mã 5 ký tự',style:'text-transform:uppercase','aria-label':'Mã phòng'});
  modal(true,null,el('h2',{},'Phòng bạn bè'),btn('Tạo phòng mới',()=>online('create'),'go'),el('div',{class:'row',style:'flex-wrap:nowrap'},i,btn('Vào',()=>i.value.trim()&&online('join',i.value.trim()),'me')),btn('Đóng',()=>close()))}
