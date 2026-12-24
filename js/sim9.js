@@ -12,7 +12,7 @@ const busy=b=>b.lat||b.fly||b.air||b.haul||b.gh||b.dash||b.zs||b.box>0||b.cling>
 const mir=(p,a,b)=>{const w=b-a,q=(p-a)/w,m=q-2*Math.floor(q/2);return a+w*(m>1?2-m:m)};
 Object.assign(S,{
  /* bóng e sẽ ở đâu sau s giây nếu cứ bay thẳng và nảy tường */
- ahead9(e,s){if(e.fix||e.hold>this.t||e.root>s)return[e.x,e.y];const k=Math.max(0,s-Math.max(e.stun,e.root)),v=len(e.vx,e.vy),t=SPEED*e.spd,d=(t*k+(v-t)*k/(1+3.2*k))/v,q=clamp((this.t+s-6)/32,0,1)*300,lo=Math.max(this.lo,q)+e.r,hi=G.ARENA-lo;return[mir(e.x+e.vx*d,lo,hi),mir(e.y+e.vy*d,lo,hi)]},
+ ahead9(e,s){if(e.fix||e.hold>this.t||e.root>s)return[e.x,e.y];const k=Math.max(0,s-Math.max(e.stun,e.root)),v=len(e.vx,e.vy),t=SPEED*e.spd,d=(t*k+(v-t)*k/(1+3.2*k))/v,lo=Math.max(this.lo,G.boLo(this.t+s))+e.r,hi=G.ARENA-lo;return[mir(e.x+e.vx*d,lo,hi),mir(e.y+e.vy*d,lo,hi)]},
  path9(e,s){const L=[[e.x,e.y]];for(let i=1;i<=12;i++)L.push(this.ahead9(e,s*i/12));return L},
  /* ---- vật triệu hồi đổi phe ---- */
  pups9(b){return this.balls.filter(u=>u.pup9===b&&!u.dead)},

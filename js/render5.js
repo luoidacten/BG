@@ -72,6 +72,6 @@ EV.glass=(A,e,b)=>{A.ring(b.x,b.y,b.r*2.4,'#ff5ab0',12,.3);Z('glass')};
 EV.graves=(A,e)=>{for(let i=0;i<6;i++){const a=i*T/6;A.slashes.push({x:e.x+Math.cos(a)*62,y:e.y+Math.sin(a)*62-20,a:-Math.PI/2,s:54,l:.26,m:.26,w:16,c:'#cfe6ff'})}A.kick(11);Z('slash')};
 EV.gunf=(A,e)=>{A.burst(e.x,e.y,9,['#ffcf5a','#fff','#ff8a3d'],360,9,.25);A.kick(4);Z('gun')};
 EV.bind=(A,e,b)=>{A.ring(b.x,b.y,b.r*1.9,'#ffcf5a',10,.28);Z('ribbon')};
-EV.cannon=(A,e)=>{const X=e.x+e.fx*1500,Y=e.y+e.fy*1500;line(A,e.x,e.y,X,Y,e.w*1.3,'#ffcf5a',.45);line(A,e.x,e.y,X,Y,e.w*.6,'#fff',.35);A.ring(e.x,e.y,190,'#ffcf5a',26,.4);A.kick(26);A.stopF(.1);A.buzz(40);Z('bat');Z('big');G.Snd.duck()};
+EV.cannon=(A,e)=>{const X=e.x+e.fx*1800,Y=e.y+e.fy*1800;line(A,e.x,e.y,X,Y,e.w*1.3,'#ffcf5a',.45);line(A,e.x,e.y,X,Y,e.w*.6,'#fff',.35);A.ring(e.x,e.y,190,'#ffcf5a',26,.4);A.kick(26);A.stopF(.1);A.buzz(40);Z('bat');Z('big');G.Snd.duck()};
 FX.arcs=(c,A,t)=>{for(const q of A.arcs||[])if(q.t>A.t)zig(c,q.x,q.y,q.x2,q.y2,t,8,'#7fe0ff',20)};
 })(globalThis);

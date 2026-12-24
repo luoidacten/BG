@@ -77,6 +77,6 @@ EV.magboom=(A,e)=>{A.ring(e.x,e.y,e.r*1.3,'#ff4a8a',24,.4);A.ring(e.x,e.y,e.r*.7
 EV.radar=(A,e,b)=>{for(const k of[.4,.7,1])A.ring(b.x,b.y,620*k,'#ff4a8a',8,.7*k);Z('radar')};
 EV.flagup=(A,e)=>{A.ring(e.x,e.y,e.r,'#ff8a7a',12,.4);A.burst(e.x,e.y,8,['#c8a070','#ff5a5a'],240,9,.3);Z('stomp')};
 EV.stance=(A,e,b)=>{A.ring(b.x,b.y,b.r*3,FLAG[e.n],14,.35);Z('bugle',e.n)};
-const can0=EV.cannon;EV.cannon=(A,e,b)=>{if(!e.c)return can0(A,e,b);const X=e.x+e.fx*1500,Y=e.y+e.fy*1500;streak(A,e.x,e.y,X,Y,e.w*1.5,e.c,.5);streak(A,e.x,e.y,X,Y,e.w*.7,'#fff',.4);A.ring(e.x,e.y,190,e.c,26,.4);A.kick(26);A.stopF(.1);A.buzz(45);Z('laser',1);Z('big');G.Snd.duck()};
+const can0=EV.cannon;EV.cannon=(A,e,b)=>{if(!e.c)return can0(A,e,b);const X=e.x+e.fx*1800,Y=e.y+e.fy*1800;streak(A,e.x,e.y,X,Y,e.w*1.5,e.c,.5);streak(A,e.x,e.y,X,Y,e.w*.7,'#fff',.4);A.ring(e.x,e.y,190,e.c,26,.4);A.kick(26);A.stopF(.1);A.buzz(45);Z('laser',1);Z('big');G.Snd.duck()};
 const arcs0=FX.arcs;FX.arcs=(c,A,t)=>{arcs0(c,A,t);c.lineCap='round';for(const q of A.rays||[])if(q.t>A.t){const f=(q.t-A.t)/q.m;c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.x2,q.y2);for(const[w,k]of[[q.cr?30:20,INK],[q.cr?22:13,q.cr?'#ffb02e':'#ff4a8a'],[q.cr?9:5,'#fff']]){c.lineWidth=w*f+1;c.strokeStyle=k;c.stroke()}circ(c,q.x2,q.y2,(q.cr?24:15)*f);c.fillStyle='#fff';c.fill()}};
 })(globalThis);

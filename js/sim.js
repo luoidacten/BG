@@ -1,7 +1,9 @@
 /* Lõi trận đấu: tất định theo seed (không Math.random, không Math.sin) → hai máy online ra cùng kết quả. */
 (function(G){
 'use strict';
-const DT=1/60,W=1000,RAMP=48,BASE_R=40,GS=BASE_R/54,SPEED=560,BO0=6,BO1=38,BOMIN=400,HUNTF=700,KICK=360,PI=3.141592653589793,TAU=PI*2,START=190;
+const DT=1/60,W=1250,RAMP=48,BASE_R=40,GS=BASE_R/54,SPEED=620,BO=[[8,1.6,200],[16,1.6,385]],HUNTF=700,KICK=360,PI=3.141592653589793,TAU=PI*2,START=240;
+/* bo thu hai nấc: [giây bắt đầu, thu trong mấy giây, mép lùi vào bao nhiêu]. Sân 1250 → 850 → 480 */
+function boLo(t){let m=0;for(const[a,d,v]of BO)if(t>a)m+=(v-m)*Math.min(1,(t-a)/d);return m}
 function dsin(x){x-=TAU*Math.floor(x/TAU+.5);if(x>PI/2)x=PI-x;else if(x<-PI/2)x=-PI-x;const q=x*x;return x*(1-q/6*(1-q/20*(1-q/42*(1-q/72*(1-q/110)))))}
 const dcos=x=>dsin(x+PI/2);
 const len=(x,y)=>Math.sqrt(x*x+y*y)||1e-6;
@@ -465,7 +467,7 @@ step(){
  if(this.over)return;this.t+=DT;
  if(this.born.length)this.bear();if(this.balls.length>2)this.balls=this.balls.filter(b=>b.main||!b.dead);this.pre5();if(this.cage&&this.cage.w)this.cage.r=this.wR();
  if(this.cage){this.cage.t-=DT;if(this.cage.t<=0||this.cage.src.dead||this.cage.x-this.cage.r<this.lo||this.cage.x+this.cage.r>this.hi||this.cage.y-this.cage.r<this.lo||this.cage.y+this.cage.r>this.hi)this.cage=null}
- {const q=clamp((this.t-BO0)/(BO1-BO0),0,1),m=(W-BOMIN)/2*q;if(m!==this.lo){this.lo=m;this.hi=W-m;for(const f of this.flowers){f.x=clamp(f.x,m+30,W-m-30);f.y=clamp(f.y,m+30,W-m-30)}this.fw=this.fw.filter(f=>f.p>m+20&&f.p<W-m-20)}}
+ {const m=boLo(this.t);for(const q of BO)if(this.t>q[0]&&this.t-DT<=q[0])this.e('bo',{});if(m!==this.lo){this.lo=m;this.hi=W-m;for(const f of this.flowers){f.x=clamp(f.x,m+30,W-m-30);f.y=clamp(f.y,m+30,W-m-30)}this.fw=this.fw.filter(f=>f.p>m+20&&f.p<W-m-20)}}
  for(const b of this.balls)if(!b.dead&&!b.zs){const a1=b.ang,a2=b.ang2;this.tick(b);if(b.jam>this.t){b.ang=a1;if(a2!==undefined)b.ang2=a2}else if(b.I.oil){b.ang+=(b.ang-a1)*b.I.oil.x;if(a2!==undefined)b.ang2+=(b.ang2-a2)*b.I.oil.x}}
  for(const f of this.flowers){f.t+=DT;if(f.g){f.x=clamp(f.x+f.vx*DT,this.lo+24,this.hi-24);f.y=clamp(f.y+f.vy*DT,this.lo+24,this.hi-24);f.vx*=.96;f.vy*=.96;if(f.k<this.t)for(const e of this.balls)if(!e.dead&&e.team!==(f.src>2?1:0)&&len(e.x-f.x,e.y-f.y)<e.r+16){f.k=this.t+.4;f.vx=e.vx*.9;f.vy=e.vy*.9;break}}if(f.on>=0){const e=this.balls[this.bi(f.on)];f.x=e.x;f.y=e.y}}
  for(const b of this.balls)if(!b.dead&&!b.zs)this.move(b);this.post5();const zt=this.zst,zf=o=>zt&&o.src.team!==zt.b.team;
@@ -487,5 +489,5 @@ step(){
 }
 run(){while(!this.over){this.step();this.ev.length=0}return this}
 }
-G.MATH={dsin,dcos,len,clamp,segD,cross};G.Sim=Sim;G.SPEED=SPEED;G.addItemRules(Sim.prototype,{DT,SPEED,TAU,len,clamp,dcos,dsin});G.ARENA=W;G.BALL_R=BASE_R;G.GS=GS;G.START_X=START;G.BO_T=[BO0,BO1];G.SIM_DT=DT;
+G.MATH={dsin,dcos,len,clamp,segD,cross};G.Sim=Sim;G.SPEED=SPEED;G.addItemRules(Sim.prototype,{DT,SPEED,TAU,len,clamp,dcos,dsin});G.ARENA=W;G.BALL_R=BASE_R;G.GS=GS;G.START_X=START;G.BO=BO;G.boLo=boLo;G.SIM_DT=DT;
 })(typeof globalThis!=='undefined'?globalThis:self);

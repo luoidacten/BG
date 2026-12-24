@@ -36,7 +36,7 @@ Object.assign(S,{
   if(!w){if(b.ou>=W.max&&b.egg<=0&&!b.lat&&!b.gh&&!b.haul&&!b.fly&&!b.air)this.witch(b);return}
   if(b.egg>0){b.wit=null;return}
   w.t-=DT;b.hold=this.t+.05;b.immune=Math.max(b.immune,.05);const c=(this.lo+this.hi)/2,r=this.wR();for(const q of this.balls)if(!q.dead&&!q.fix&&!q.gh){const x=c-q.x,y=c-q.y,l=len(x,y);if(l>r-q.r){const v=Math.min(l-r+q.r,900*DT);q.x+=x/l*v;q.y+=y/l*v}}
-  if(w.t<=0){const h=b.H.witch;this.morph(b,h,Math.max(b.hp/b.max,b.lw8||0));b.C=CT[h]?b.P[CT[h][b.ev[2]]]*b.cd-b.P.first||0:0;this.cage={x:c,y:c,r,t:W.barT,src:b,in:EVER,w:h};this.e('cage5',{b:b.id,x:c,y:c,r})}},
+  if(w.t<=0){const h=b.H.witch;this.morph(b,h,Math.max(Math.min(1,b.hp/b.max+W.back),b.lw8||0));b.C=CT[h]?b.P[CT[h][b.ev[2]]]*b.cd-b.P.first||0:0;this.cage={x:c,y:c,r,t:W.barT,src:b,in:EVER,w:h};this.e('cage5',{b:b.id,x:c,y:c,r})}},
  wR(){return Math.min(W.R,(this.hi-this.lo)/2-4)},
  witch(b){b.wit={ph:0,t:W.intro};b.rc=0;b.dusk=null;b.warn=null;b.dash=null;b.launch=0;b.stun=b.root=0;this.say(b,'HÓA PHÙ THỦY!');this.e('witch',{b:b.id,x:b.x,y:b.y})},
  barrier(K){K.r=this.wR();for(const b of this.balls){if(b.dead||b.fix||b.gh||b.lat)continue;const dx=b.x-K.x,dy=b.y-K.y,l=len(dx,dy);if(l+b.r<K.r-3)continue;const x=dx/l,y=dy/l;
@@ -145,7 +145,7 @@ R.aurelia={init(b){b.ou=0;b.bc={}},
   if(ev[1]===2&&b.c.wall%S.bn(b,P.teaN)===0){S.pure(b,P.tea);S.heal(b,P.teaHeal)}},
  tick(S,b,P,ev){if(b.rn){const n=b.rn;n.t-=DT;S.foes(b,q=>{if(!n.a[q.id]&&segD(q.x,q.y,n.x,n.y,n.x2,n.y2)<q.r+4&&bind(S,q,P.netRoot))n.a[q.id]=1});if(n.t<=0)b.rn=null}
   if(ev[2]===0&&b.C>=P.cannonT*b.cd&&!b.warn){const e=S.near(b);if(e){b.C=0;const[x,y]=dir(b,e);bind(S,e,P.cannonBind);S.taint(b,P.cannonTaint);b.warn={t:P.cannonWarn,T:P.cannonWarn,line:P.cannonW,fx:x,fy:y,e};S.say(b,'ĐẠI PHÁO!');S.e('charge',{b:b.id})}}
-  const w=b.warn;if(w){b.hold=S.t+.03;w.t-=DT;if(w.t>.25&&!w.e.dead){const[x,y]=dir(b,w.e);w.fx=x;w.fy=y}if(w.t<=0){b.warn=null;S.e('cannon',{b:b.id,x:b.x,y:b.y,fx:w.fx,fy:w.fy,w:P.cannonW});S.foes(b,q=>{if(segD(q.x,q.y,b.x,b.y,b.x+w.fx*1500,b.y+w.fy*1500)<P.cannonW/2+q.r*.7){S.hurt(q,b.dmg*P.cannonX,b,'big');S.push(q,w.fx,w.fy,500,b)}});b.vx=-w.fx*SPEED*1.3;b.vy=-w.fy*SPEED*1.3}}},
+  const w=b.warn;if(w){b.hold=S.t+.03;w.t-=DT;if(w.t>.25&&!w.e.dead){const[x,y]=dir(b,w.e);w.fx=x;w.fy=y}if(w.t<=0){b.warn=null;S.e('cannon',{b:b.id,x:b.x,y:b.y,fx:w.fx,fy:w.fy,w:P.cannonW});S.foes(b,q=>{if(segD(q.x,q.y,b.x,b.y,b.x+w.fx*1800,b.y+w.fy*1800)<P.cannonW/2+q.r*.7){S.hurt(q,b.dmg*P.cannonX,b,'big');S.push(q,w.fx,w.fy,500,b)}});b.vx=-w.fx*SPEED*1.3;b.vy=-w.fy*SPEED*1.3}}},
  foe(S,b,e,P,ev){if(!(b.bc[e.id]>S.t)&&!e.dead&&bind(S,e,ev[0]===0?P.bind2:P.bind)){b.bc[e.id]=S.t+P.bindCd;if(ev[0]===0){const[x,y]=dir(e,b);e.vx=x*P.bindPull;e.vy=y*P.bindPull;e.x+=x*20;e.y+=y*20}}
   if(ev[0]===2){b.ward=Math.max(b.ward,P.ribbonSh);b.wardT=P.ribbonT}},
  by(S,b,e,P,ev){if(ev[1]!==1||b.c.by%S.bn(b,P.netN))return;const L=mine(S,b,'gun').map(u=>[len(u.x-b.x,u.y-b.y),u]).sort((p,q)=>p[0]-q[0]||p[1].id-q[1].id);if(L.length<2)return;const p=L[0][1],q=L[1][1];b.rn={x:p.x,y:p.y,x2:q.x,y2:q.y,t:P.netT,a:{}};S.say(b,'GIĂNG LƯỚI!')},

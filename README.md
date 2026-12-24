@@ -3,7 +3,7 @@ Game web đấu bóng **1v1**, điện thoại và PC đấu chung.
 
 **Gacha ra đội 3 bóng → mỗi hiệp: mua trang bị → kéo chọn hướng phóng → đánh 1v1.**
 - Trên sân luôn 1 đấu 1. Bóng thắng ở lại với số máu và tiến hóa đang có. Bóng vỡ bị loại, bạn chọn bóng kế và 3 tiến hóa cho nó. Hết 3 bóng là thua.
-- Sân rộng 1000, bo bắt đầu thu ở giây 6 và còn 400 ở giây 38.
+- Sân rộng 1250. Bo thu hai nấc: giây 8 còn 850, giây 16 còn 480 (nhỏ nhất). Khung đứt màu đỏ báo trước chỗ sắp thu.
 
 Có 48 tướng và 6 phù thủy. Mở **Sổ tay tướng** để xem nội tại, lọc theo nhóm, hoặc bấm **Xem đánh thử**. Sảnh chỉ có vài bóng rơi rồi tan biến cho nhẹ máy.
 
@@ -116,8 +116,8 @@ Luật giữ theo bản thiết kế, số đã chỉnh qua mô phỏng (xem `js
 - **Aria** là tinh linh, Oktava là Hộ Vệ Nốt Nhạc. Hai bóng nối bằng dây thun: Hộ Vệ tự nảy, dây căng quá thì giật hai bóng về nhau và nổ (`elastic` trong `js/sim.js`). Đủ 3 nốt thì phóng cả 3 nốt vừa dùng thành sóng âm xuyên thấu, thay cho Bản Nhạc theo màu nhiều nhất.
 - Dame gốc cao hơn (Zero 5.3) vì sân rộng nên ít chạm hơn.
 - Roxie và T-Zero làm lại theo `ROXIE_làm lại.md` (luật ở `js/simr.js`). Lúc lái, `hp/max` của bóng là của robot, máu Roxie cất trong `b.pil` và trả lại nguyên vẹn. Số khác bản thiết kế sau mô phỏng (bản đúng số thiết kế thắng 85%):
-  - Dame 3.37 → 2.22, mảnh miễn phí 8s → 10s, mỗi lần sửa robot 8 → 6, Khai Tâm ×2.5 → ×1.8, Pháo Kích ×0.7 → ×0.9, tầm Nam Châm 320 → 440.
-  - Buồng Lái: máu 45 → 28, Đấm ×1.6 → ×1.1, tự hủy ×2 → ×1. Tự Hành: máu 38 → 64 và tăng theo máu trang bị, Đấm ×1.1 → ×1.7, Che Chắn tầm 130 → 200, hồi 2.5s → 1s; hưởng tốc của Roxie, đòn của nó hút máu về cho Roxie. Cyborg: tay ×1.5 → ×1.25, giáp 14 → 10.
+  - Dame 3.37 → 2.52, mảnh miễn phí 8s → 10s, mỗi lần sửa robot 8 → 6, Khai Tâm ×2.5 → ×1.8, Pháo Kích ×0.7 → ×0.9, tầm Nam Châm 320 → 440.
+  - Buồng Lái: máu 45 → 28, Đấm ×1.6 → ×1.1, tự hủy ×2 → ×1. Tự Hành: máu 38 → 64 và tăng theo máu trang bị, Đấm ×1.1 → ×1.7, Che Chắn tầm 130 → 200, hồi 2.5s → 1s; hưởng tốc của Roxie, đòn của nó hút máu về cho Roxie. Cyborg: tay ×1.5 → ×1.35, giáp 14 → 10.
 - Alice: đủ 100 Náo Nhiệt thì sinh ngay một bóng giả.
 - Borg: Đấu Trường La Mã chỉ mở khi địch ở gần.
 - Zero: Đạn Nổ nổ lan khi chạm tường, trúng thẳng thì thêm 20% sát thương.
@@ -142,7 +142,7 @@ Luật giữ theo thiết kế, số đã chỉnh qua mô phỏng (xem `js/heroe
 
 ## Đợt 5: Sấm Sét và Thiếu Nữ Phép Thuật
 Luật theo TUONG_DOT5.md, số đã chỉnh qua mô phỏng (xem `js/heroes5.js`). Khác đáng kể với bản thiết kế:
-- **Ô Uế:** mỗi 1% máu mất tăng 1.7 (thay vì 1); Hạt Thanh Tẩy mọc mỗi 10s, tự tan sau 6s, xóa 20. Để nguyên số gốc thì gần như không trận nào hóa phù thủy.
+- **Ô Uế:** mỗi 1% máu mất tăng 1.9 (thay vì 1); Hạt Thanh Tẩy mọc mỗi 10s, tự tan sau 6s, xóa 20. Để nguyên số gốc thì gần như không trận nào hóa phù thủy.
 - **Phù thủy** là bóng riêng từ đợt 8, xem phần dưới.
 - **Mira:** các tia nhỏ xòe ra rồi chụm ngược lại, vì đấu 1v1 không có địch thứ hai để trúng.
 - **Rinne:** nghỉ ít nhất 1s giữa hai lượt chém từ tường sân. Vô Ảnh Bộ giảm nhẹ Dame, Không Hối Tiếc thêm Dame.
@@ -164,7 +164,7 @@ Luật theo TUONG_DOT6.md, độ dài đổi sang sân 1000, số đã chỉnh q
 - **Raven:** Dame cộng thêm của trang bị tính ×3 cho phát tỉa; trong Bom Khói tỉa mạnh hơn.
 
 ## Đợt 8 và phù thủy
-Luật theo TUONG_DOT8.md và PHU_THUY.md. Khi Ô Uế đầy, thiếu nữ biến hẳn thành một bóng khác tới hết hiệp, giữ phần trăm máu, trang bị và ô tiến hóa. Thắng hiệp thì trở lại thiếu nữ, máu quy đổi theo phần trăm. Mỗi ô tiến hóa có hai mặt, xem ở màn chọn hoặc sổ tay. Khác đáng kể với bản thiết kế:
+Luật theo TUONG_DOT8.md và PHU_THUY.md. Khi Ô Uế đầy, thiếu nữ biến hẳn thành một bóng khác tới hết hiệp, hồi thêm 35% máu, giữ trang bị và ô tiến hóa. Thiếu nữ yếu hơn trước, phù thủy là lúc lật kèo. Thắng hiệp thì trở lại thiếu nữ, máu quy đổi theo phần trăm. Mỗi ô tiến hóa có hai mặt, xem ở màn chọn hoặc sổ tay. Khác đáng kể với bản thiết kế:
 - Chiêu hàng C của phù thủy ra lần đầu sau 1.5–4.5s kể từ lúc hóa, vì phù thủy thường chỉ sống 4–14s.
 - **July:** Đường Hội Tụ bám theo địch tới 0.4s cuối. **Rannata:** Tuyến Ngắn cho tàu chạy 5 lượt.
 - **Kurena:** Một Mình Chiến Đấu có thêm Dame. **Thiên Đường Đen:** Sa Ngã có thêm sát thương.

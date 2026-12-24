@@ -197,7 +197,7 @@ R.harika={init(b){b.fx=b.team?-1:1;b.fy=0;b.cy=0;b.miss=0;b.hard=false},
   if(b.tw&&(b.tw.t-=DT)<=0){b.tw=null;const[x,y]=dir(b,e);b.fx=x;b.fy=y;slash(S,b,(ev[0]===0?P.heavyX:P.slashX)*P.twinX,{free:1})}
   if(!w||w.t>P.lock)S.turn(b,e.x-b.x,e.y-b.y,P.turn);
   if(w){w.t-=DT;w.fx=b.fx;w.fy=b.fy;if(w.t<=0){b.warn=null;b.cy=0;
-    if(w.line){S.e('line',{b:b.id,x:b.x,y:b.y,fx:b.fx,fy:b.fy,w:P.fateW});S.foes(b,q=>{if(segD(q.x,q.y,b.x,b.y,b.x+b.fx*1500,b.y+b.fy*1500)<P.fateW/2+q.r*.7){S.hurt(q,b.dmg*P.fateX,b,'big');if(!q.dead)S.fly(q,b.fx,b.fy,b,P.flyPct)}})}
+    if(w.line){S.e('line',{b:b.id,x:b.x,y:b.y,fx:b.fx,fy:b.fy,w:P.fateW});S.foes(b,q=>{if(segD(q.x,q.y,b.x,b.y,b.x+b.fx*1800,b.y+b.fy*1800)<P.fateW/2+q.r*.7){S.hurt(q,b.dmg*P.fateX,b,'big');if(!q.dead)S.fly(q,b.fx,b.fy,b,P.flyPct)}})}
     else{slash(S,b,ev[0]===0?P.heavyX:P.slashX);if(ev[2]===0&&late(b,P.twinT))b.tw={t:P.twinGap}}}return}
   if((b.cy+=DT)>=P.rest){if(ev[2]===1&&b.C>=P.fateT*b.cd){b.C=0;b.warn={t:P.fateWarn,T:P.fateWarn,line:P.fateW,fx:b.fx,fy:b.fy};S.say(b,'ĐỊNH MỆNH!')}
    else{const t=b.fo?P.focusWarn:b.hard?P.warn/2:P.warn;b.fo=false;b.warn={t,T:t,R:P.R*(ev[0]===0?P.heavyR:1),deg:ev[0]===1?P.wideDeg:P.deg,fx:b.fx,fy:b.fy}}S.e('charge',{b:b.id})}},
